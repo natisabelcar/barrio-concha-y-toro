@@ -1,1 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Exploración ilustrada e interactiva de la arquitectura patrimonial del Barrio Concha y Toro, Santiago de Chile.">
+  <meta name="theme-color" content="#efe6d6">
+  <title>Barrio Concha y Toro · Exploración arquitectónica</title>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Work+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Barra superior: marca + botón volver -->
+  <header class="barra" id="barra">
+    <button class="barra__volver" id="btn-volver" type="button" aria-label="Volver" hidden>
+      <span aria-hidden="true">←</span>
+    </button>
+    <a class="barra__marca" href="#/">Concha y Toro</a>
+    <span class="barra__escena" id="barra-escena" aria-live="polite"></span>
+  </header>
+
+  <main id="app">
+
+    <!-- VISTA 1 · Portada -->
+    <section class="vista vista--portada" id="vista-portada" data-vista="portada" aria-labelledby="portada-titulo">
+      <div class="portada">
+        <p class="portada__antetitulo" id="portada-lugar"></p>
+        <h1 class="portada__titulo" id="portada-titulo"></h1>
+        <p class="portada__subtitulo" id="portada-subtitulo"></p>
+        <hr class="portada__filete" aria-hidden="true">
+        <p class="portada__intro" id="portada-intro"></p>
+        <a class="boton" id="portada-comenzar" href="#/escena/piloto">Comenzar recorrido</a>
+      </div>
+    </section>
+
+    <!-- VISTA 2 · Escena ilustrada (capas 2.5D + hotspots) -->
+    <section class="vista vista--escena" id="vista-escena" data-vista="escena" aria-labelledby="escena-titulo" hidden>
+      <div class="escena">
+        <!-- El "lienzo" mantiene la proporción de la ilustración; capas y hotspots usan % dentro de él -->
+        <div class="escena__lienzo" id="escena-lienzo">
+          <div class="escena__capas" id="escena-capas"></div>
+          <div class="escena__hotspots" id="escena-hotspots"></div>
+        </div>
+      </div>
+      <div class="escena__rotulo">
+        <h2 class="escena__titulo" id="escena-titulo"></h2>
+        <p class="escena__subtitulo" id="escena-subtitulo"></p>
+        <p class="escena__pista">Toca los puntos para descubrir</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Capa de EXTRACCIÓN: aquí "vuela" el elemento recortado -->
+  <div class="extraccion" id="extraccion" aria-hidden="true">
+    <div class="extraccion__velo"></div>
+    <img class="extraccion__pieza" id="extraccion-pieza" alt="">
+  </div>
+
+  <!-- FICHA patrimonial (hoja inferior en móvil, panel lateral en escritorio) -->
+  <aside class="ficha" id="ficha" role="dialog" aria-modal="true" aria-labelledby="ficha-nombre" hidden>
+    <div class="ficha__asa" aria-hidden="true"></div>
+    <button class="ficha__cerrar" id="ficha-cerrar" type="button" aria-label="Cerrar ficha">×</button>
+    <div class="ficha__contenido" id="ficha-contenido" tabindex="-1"></div>
+  </aside>
+
+  <noscript>
+    <p class="aviso">Esta experiencia necesita JavaScript activado para funcionar.</p>
+  </noscript>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

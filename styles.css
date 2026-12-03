@@ -1,1 +1,560 @@
+/* ==================================================================
+   BARRIO CONCHA Y TORO · Estilos
+   Diseño "mobile first": las reglas base son para teléfono; las de
+   escritorio están al final, dentro de @media.
+   ================================================================== */
 
+/* ---------- 1. Variables de diseño ---------- */
+:root {
+  /* Paleta patrimonial: papel, tinta, terracota, ocre, salvia */
+  --papel: #efe6d6;
+  --papel-claro: #f7f1e6;
+  --papel-oscuro: #e2d5bd;
+  --tinta: #2b2620;
+  --tinta-suave: #5c5247;
+  --teja: #b5643c;
+  --ocre: #c9a96a;
+  --salvia: #7d8b6f;
+
+  --fuente-titulo: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
+  --fuente-texto: 'Work Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --alto-barra: 56px;
+  --seguro-arriba: env(safe-area-inset-top, 0px);
+  --seguro-abajo: env(safe-area-inset-bottom, 0px);
+
+  --curva-suave: cubic-bezier(.2, .7, .2, 1);
+  --sombra-papel: 0 18px 40px -18px rgba(43, 38, 32, .45);
+
+  /* Capas de apilamiento */
+  --z-escena: 1;
+  --z-barra: 20;
+  --z-extraccion: 30;
+  --z-ficha: 40;
+}
+
+/* ---------- 2. Base ---------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--fuente-texto);
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--tinta);
+  background-color: var(--papel);
+  /* Textura sutil de papel */
+  background-image:
+    radial-gradient(circle at 20% 10%, rgba(255, 255, 255, .45), transparent 45%),
+    radial-gradient(circle at 80% 90%, rgba(201, 169, 106, .18), transparent 50%);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body[data-vista="escena"] { overflow: hidden; }
+
+[hidden] { display: none !important; }
+
+img { display: block; max-width: 100%; }
+
+button { font: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--teja);
+  outline-offset: 3px;
+}
+
+/* ---------- 3. Barra superior ---------- */
+.barra {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: var(--z-barra);
+  height: calc(var(--alto-barra) + var(--seguro-arriba));
+  padding: var(--seguro-arriba) 16px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(to bottom, rgba(239, 230, 214, .95), rgba(239, 230, 214, 0));
+  pointer-events: none;
+}
+.barra > * { pointer-events: auto; }
+
+.barra__marca {
+  font-family: var(--fuente-titulo);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.barra__escena {
+  margin-left: auto;
+  font-size: .7rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.barra__volver {
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(43, 38, 32, .25);
+  border-radius: 50%;
+  background: var(--papel-claro);
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+/* ---------- 4. Vistas ---------- */
+.vista { animation: aparecer .5s var(--curva-suave) both; }
+
+@keyframes aparecer {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ---------- 5. Portada ---------- */
+.vista--portada {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--alto-barra) + var(--seguro-arriba) + 24px) 24px calc(40px + var(--seguro-abajo));
+}
+
+.portada {
+  max-width: 34rem;
+  text-align: center;
+}
+
+.portada__antetitulo {
+  margin: 0 0 .75rem;
+  font-size: .72rem;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--teja);
+}
+
+.portada__titulo {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-weight: 500;
+  font-size: clamp(2.8rem, 13vw, 5.5rem);
+  line-height: .95;
+  letter-spacing: -.01em;
+}
+
+.portada__subtitulo {
+  margin: .9rem 0 0;
+  font-family: var(--fuente-titulo);
+  font-style: italic;
+  font-size: 1.3rem;
+  color: var(--tinta-suave);
+}
+
+.portada__filete {
+  width: 64px;
+  margin: 1.75rem auto;
+  border: 0;
+  border-top: 1px solid var(--tinta);
+}
+
+.portada__intro {
+  margin: 0 0 2rem;
+  color: var(--tinta-suave);
+}
+
+.boton {
+  display: inline-block;
+  padding: 14px 28px;
+  border: 1px solid var(--tinta);
+  border-radius: 999px;
+  background: var(--tinta);
+  color: var(--papel-claro);
+  font-size: .8rem;
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background .25s, color .25s;
+}
+.boton:hover { background: transparent; color: var(--tinta); }
+
+/* ---------- 6. Escena ilustrada ---------- */
+.vista--escena {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-escena);
+  overflow: hidden;
+  background: var(--papel-oscuro);
+}
+
+.escena {
+  position: absolute;
+  inset: 0;
+}
+
+/*
+  El lienzo conserva la proporción de la ilustración (--proporcion se fija
+  desde parallax.js). En MÓVIL "cubre" la pantalla (como object-fit: cover),
+  recortando un poco los costados.
+*/
+.escena__lienzo {
+  --proporcion: 3 / 5;
+  --proporcion-num: .6;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, calc(100dvh * var(--proporcion-num)));
+  aspect-ratio: var(--proporcion);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity .6s var(--curva-suave);
+}
+.escena__lienzo--lista { opacity: 1; }
+
+.escena__capas,
+.escena__hotspots {
+  position: absolute;
+  inset: 0;
+}
+/* Las capas forman su propio grupo de apilamiento, siempre bajo los hotspots */
+.escena__capas { z-index: 0; pointer-events: none; }
+.escena__hotspots { z-index: 1; }
+
+.capa {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+  will-change: transform;
+}
+
+/* Rótulo editorial de la escena (abajo en móvil) */
+.escena__rotulo {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 2;
+  padding: 36px 20px calc(14px + var(--seguro-abajo));
+  background: linear-gradient(to top, rgba(239, 230, 214, .97) 50%, rgba(239, 230, 214, 0));
+  pointer-events: none;
+  transition: opacity .35s;
+}
+
+.escena__titulo {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-weight: 500;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.escena__subtitulo {
+  margin: .15rem 0 0;
+  font-family: var(--fuente-titulo);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--tinta-suave);
+}
+
+.escena__pista {
+  margin: .4rem 0 0;
+  font-size: .62rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--teja);
+}
+
+.con-ficha .escena__rotulo { opacity: 0; }
+
+/* ---------- 7. Hotspots ---------- */
+.hotspot {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 48px;           /* área táctil cómoda */
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  animation: hotspot-entrada .6s var(--curva-suave) both;
+  animation-delay: calc(400ms + var(--retraso, 0ms));
+}
+
+@keyframes hotspot-entrada {
+  from { opacity: 0; transform: scale(.4); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.hotspot__punto {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--papel-claro);
+  border: 2px solid var(--teja);
+  box-shadow: 0 2px 8px rgba(43, 38, 32, .35);
+  transition: transform .25s var(--curva-suave), background .25s;
+}
+
+.hotspot__punto::before,
+.hotspot__punto::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 1.5px solid var(--teja);
+  animation: latido 2.4s ease-out infinite;
+}
+.hotspot__punto::after { animation-delay: 1.2s; }
+
+@keyframes latido {
+  from { transform: scale(1); opacity: .9; }
+  to { transform: scale(2.6); opacity: 0; }
+}
+
+.hotspot:hover .hotspot__punto,
+.hotspot:focus-visible .hotspot__punto { transform: scale(1.2); background: var(--teja); }
+
+.hotspot--activo .hotspot__punto { background: var(--teja); }
+.hotspot--activo .hotspot__punto::before,
+.hotspot--activo .hotspot__punto::after { animation: none; opacity: 0; }
+
+.hotspot__etiqueta {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 4px);
+  transform: translate(-50%, 4px);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--tinta);
+  color: var(--papel-claro);
+  font-size: .72rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s, transform .2s var(--curva-suave);
+}
+
+.hotspot:hover .hotspot__etiqueta,
+.hotspot:focus-visible .hotspot__etiqueta { opacity: 1; transform: translate(-50%, 0); }
+
+.con-ficha .hotspot { pointer-events: none; }
+
+/* ---------- 8. Extracción ---------- */
+.extraccion {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-extraccion);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.extraccion__velo {
+  position: absolute;
+  inset: 0;
+  background: rgba(239, 230, 214, .82);
+  -webkit-backdrop-filter: blur(6px) saturate(.7);
+  backdrop-filter: blur(6px) saturate(.7);
+  opacity: 0;
+  transition: opacity .45s var(--curva-suave);
+}
+
+.extraccion__pieza {
+  position: absolute;
+  max-width: none;
+  transform-origin: 0 0;
+  filter: drop-shadow(0 22px 24px rgba(43, 38, 32, .35));
+}
+
+.extraccion--activa { visibility: visible; }
+.extraccion--activa .extraccion__velo { opacity: 1; }
+
+/* ---------- 9. Ficha patrimonial ---------- */
+/* Móvil: hoja inferior */
+.ficha {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: var(--z-ficha);
+  max-height: 58dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--papel-claro);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -10px 40px -10px rgba(43, 38, 32, .35);
+  transform: translateY(105%);
+  transition: transform .5s var(--curva-suave);
+}
+.ficha--abierta { transform: none; }
+
+.ficha__asa {
+  width: 40px;
+  height: 4px;
+  margin: 10px auto 0;
+  border-radius: 2px;
+  background: rgba(43, 38, 32, .2);
+  flex: none;
+}
+
+.ficha__cerrar {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(43, 38, 32, .2);
+  border-radius: 50%;
+  background: transparent;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ficha__contenido {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 24px calc(28px + var(--seguro-abajo));
+  outline: none;
+}
+
+.ficha__categoria {
+  margin: 0 56px .4rem 0;
+  font-size: .7rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--teja);
+}
+
+.ficha__nombre {
+  margin: 0;
+  padding-right: 48px;
+  font-family: var(--fuente-titulo);
+  font-weight: 500;
+  font-size: 2rem;
+  line-height: 1.05;
+}
+
+.ficha__provisional {
+  display: inline-block;
+  margin: .6rem 0 0;
+  padding: 2px 8px;
+  border: 1px dashed var(--ocre);
+  border-radius: 4px;
+  font-size: .68rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.ficha__resumen {
+  margin: 1.1rem 0 0;
+  font-family: var(--fuente-titulo);
+  font-style: italic;
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+
+.ficha__descripcion {
+  margin: 1rem 0 0;
+  color: var(--tinta-suave);
+}
+
+.ficha__datos {
+  margin: 1.5rem 0 0;
+  border-top: 1px solid rgba(43, 38, 32, .15);
+}
+
+.ficha__dato {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: .6rem 0;
+  border-bottom: 1px solid rgba(43, 38, 32, .15);
+  font-size: .88rem;
+}
+.ficha__dato dt { color: var(--tinta-suave); }
+.ficha__dato dd { margin: 0; text-align: right; font-weight: 500; }
+
+.ficha__fuentes { margin-top: 1.5rem; }
+.ficha__fuentes h3 {
+  margin: 0 0 .4rem;
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+.ficha__fuentes ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: .82rem;
+  color: var(--tinta-suave);
+}
+
+.aviso { padding: 2rem; text-align: center; }
+
+/* ---------- 10. Escritorio (pantallas anchas y horizontales) ---------- */
+@media (min-width: 900px) and (orientation: landscape) {
+  .barra { padding-inline: 32px; }
+
+  /* La ilustración se muestra completa (como object-fit: contain), a la derecha */
+  .escena__lienzo {
+    left: auto;
+    right: 6vw;
+    top: 0;
+    width: auto;
+    height: 100dvh;
+    transform: none;
+  }
+
+  /* Rótulo como columna editorial a la izquierda */
+  .escena__rotulo {
+    inset: auto auto 12vh 6vw;
+    max-width: 30vw;
+    padding: 0;
+    background: none;
+  }
+  .escena__titulo { font-size: clamp(2.6rem, 4.5vw, 4.5rem); }
+  .escena__subtitulo { font-size: 1.35rem; }
+
+  .hotspot__punto { width: 16px; height: 16px; }
+
+  /* Ficha como panel lateral derecho */
+  .ficha {
+    inset: 0 0 0 auto;
+    width: min(440px, 40vw);
+    max-height: none;
+    border-radius: 0;
+    box-shadow: -10px 0 40px -10px rgba(43, 38, 32, .35);
+    transform: translateX(105%);
+  }
+  .ficha--abierta { transform: none; }
+  .ficha__asa { display: none; }
+  .ficha__contenido { padding: 72px 40px 40px; }
+  .ficha__cerrar { top: 20px; right: 24px; }
+  .ficha__nombre { font-size: 2.6rem; }
+}
+
+/* ---------- 11. Accesibilidad: movimiento reducido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
