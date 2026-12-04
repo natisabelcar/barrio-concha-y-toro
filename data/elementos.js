@@ -50,6 +50,7 @@ export const escenas = [
  * - recorte: imagen PNG aislada del elemento y su posición exacta
  *   (%) dentro de la escena; se usa para la animación de extracción.
  * - ficha: contenido del panel informativo.
+ * - modelo3d (opcional): archivo .glb para la vista de análisis 3D.
  */
 export const elementos = {
   mirador: {
@@ -108,6 +109,16 @@ export const elementos = {
     recorte: {
       src: 'images/elementos/puerta.png',
       x: 34.58, y: 71, ancho: 14.17, alto: 17,
+    },
+    // Modelo 3D para la vista de análisis (opcional: solo los elementos
+    // que lo tengan muestran el botón "Analizar en 3D").
+    modelo3d: {
+      src: 'models/Porton_arco.glb',
+      titulo: 'Portón en arco',
+      // Medidas reales del modelo, en metros (se muestran como referencia).
+      dimensiones: { ancho: 3.16, alto: 3.83, fondo: 0.96 },
+      // Reservado para una etapa futura de realidad aumentada (cámara real).
+      ar: null,
     },
     ficha: {
       resumen: 'Acceso en arco con puerta de madera de doble hoja.',
