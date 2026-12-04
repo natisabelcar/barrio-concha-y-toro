@@ -49,9 +49,41 @@ Inicio → Mapa → Ficha del Teatro Carrera → Misión 1 (mascarones) → Cám
 
 Todo el texto patrimonial está en `data/elementos.js`. Para corregir una ficha o mover un punto no hace falta tocar el código. Las posiciones se escriben en **%** sobre la ilustración.
 
-## Estado
+## Estado actual (preentrega)
 
-**Preentrega:** recorrido completo de un edificio (Teatro Carrera, 2 misiones). El texto de la Misión 2 es provisional. Las paradas 2 a 5 aparecen como "Próximamente".
+**Experiencia piloto completa de un edificio: Teatro Carrera.**
+
+| Parte | Estado |
+|---|---|
+| Inicio, mapa y barra de pestañas (diseño Figma) | ✅ Listo |
+| Ficha del edificio (foto, historia, estilo, avance) | ✅ Listo |
+| Misión 1 · Mascarones (Comedia y Drama) | ✅ Lista, contenido definitivo |
+| Misión 2 · Balcón con puerta-ventana | ⚠️ Funciona, **contenido provisional** (ver abajo) |
+| Cámara simulada + detección + extracción | ✅ Listo |
+| Visor 3D | ✅ Listo |
+| Dato curioso, ticket coleccionable (con giro) y galería | ✅ Listo |
+| Paradas 2 a 5 | Aparecen como "Próximamente" (entrega final) |
+| Escena ilustrada de la Etapa 1 | Se conserva en `#/escena/piloto` |
+
+### Visor 3D
+
+Al completar una misión, el botón **Ver en 3D** abre los modelos del detalle encontrado (`modules/visor3d.js`, Three.js 0.187.0 servido desde `vendor/three/`).
+
+- **Girar:** arrastrar con un dedo o con el mouse.
+- **Acercar / alejar:** pellizcar con dos dedos, rueda del mouse o botones **+ / −**.
+- **Ver un detalle:** doble toque o doble clic sobre el modelo; **⟲** vuelve a la vista inicial.
+- Indicaciones visibles: mano animada hasta la primera interacción y leyenda de gestos.
+- Misión 1 tiene dos modelos (selector **Comedia / Drama**); Misión 2, uno (balcón).
+- Modelos comprimidos con Meshopt, sin pérdida visible; originales en `models/originales/` (ver `models/README.md`).
+
+### Contenido provisional (pendiente de revisión)
+
+Marcado en `data/elementos.js` con `provisional: true` y el texto **[texto provisional]**:
+
+- **Misión 2 · Balcón con puerta-ventana** (`paradas[0].misiones[1]`): instrucción de la misión y dato curioso "¿Sabías qué…?".
+- Escena ilustrada de la Etapa 1 (`#/escena/piloto`): ilustraciones y fichas de prueba.
+
+Pendientes para la entrega final: textos verificados de la Misión 2, paradas 2 a 5, recortes de mayor resolución para la extracción, cámara real.
 
 ## Publicación
 
