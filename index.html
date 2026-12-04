@@ -12,12 +12,12 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@400;500;600&family=Inter:wght@400;600;700&family=Nunito+Sans:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Work+Sans:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="styles.css">
 
-  <!-- Three.js (solo se descarga al abrir el visor 3D). Versión fijada. -->
+  <!-- Three.js 0.187.0, copiado en vendor/three (solo se descarga al abrir el visor 3D). -->
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
       }
     }
   </script>
@@ -228,9 +228,18 @@
       <span id="visor3d-carga-texto">Cargando modelo…</span>
     </div>
     <div class="visor3d__error" id="visor3d-error" role="alert" hidden><p></p></div>
+    <!-- Indicación animada: desaparece con la primera interacción -->
+    <div class="visor3d__gesto" id="visor3d-gesto" aria-hidden="true">
+      <span class="visor3d__mano"></span>
+      <span class="visor3d__flechas">⟵ ⟶</span>
+    </div>
+    <div class="visor3d__zoom" role="group" aria-label="Acercar o alejar">
+      <button class="visor3d__control" id="visor3d-acercar" type="button" aria-label="Acercar">+</button>
+      <button class="visor3d__control" id="visor3d-alejar" type="button" aria-label="Alejar">−</button>
+      <button class="visor3d__control visor3d__control--chico" id="visor3d-restablecer" type="button" aria-label="Restablecer vista" title="Restablecer vista">⟲</button>
+    </div>
     <footer class="visor3d__pie">
       <p class="visor3d__pista" id="visor3d-pista"></p>
-      <button class="visor3d__restablecer" id="visor3d-restablecer" type="button">Restablecer vista</button>
     </footer>
   </div>
 

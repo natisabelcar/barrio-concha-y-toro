@@ -1,6 +1,20 @@
 # Ilustraciones
 
-Las imágenes actuales son **provisionales**: dibujos simples generados solo para probar la mecánica. Se reemplazan por las ilustraciones originales manteniendo los mismos nombres de archivo, o actualizando las rutas en `data/elementos.js`.
+## Recorrido (diseño Figma)
+
+```
+images/
+  ui/                      logo, lema, capitel e íconos de la barra de pestañas
+  inicio/                  casona y peatona de la pantalla de inicio
+  mapa/                    mapa ilustrado del recorrido
+  paradas/<id-parada>/     foto, fachada (para la cámara), recortes y piezas de cada misión
+```
+
+Exportadas del archivo Figma "app virtual concha y toro" y optimizadas (WebP / PNG).
+
+## Escena piloto (Etapa 1)
+
+Las imágenes de `escenas/` y `elementos/` son **provisionales**: dibujos simples generados solo para probar la mecánica. Se reemplazan por las ilustraciones originales manteniendo los mismos nombres de archivo, o actualizando las rutas en `data/elementos.js`.
 
 ## Organización
 

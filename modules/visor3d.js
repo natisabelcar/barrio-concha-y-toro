@@ -3,11 +3,14 @@
  * ------------------------------------------------------------------
  * Muestra un modelo .glb centrado, con iluminación suave de estudio,
  * sobre el fondo papel del proyecto. Se puede girar (arrastrar con el
- * dedo o el mouse) y ampliar (pellizcar o rueda del mouse).
+ * dedo o el mouse) y ampliar (pellizcar, rueda del mouse o botones + / −).
+ * Doble toque (o doble clic) sobre el modelo acerca la vista a ese detalle.
+ * Los modelos están comprimidos con Meshopt (ver models/README.md).
  *
  * Three.js se descarga SOLO la primera vez que se abre el visor
  * (importación dinámica). La experiencia 2.5D no depende de él.
- * La versión de Three.js se fija en el "importmap" de index.html.
+ * Three.js se sirve desde el propio sitio (vendor/three, versión fijada
+ * en el "importmap" de index.html): no depende de servicios externos.
  *
  * Este módulo no sabe nada de rutas ni fichas: recibe una lista de
  * modelos (de data/elementos.js) y avisa en el bus cuando el usuario
@@ -17,14 +20,14 @@
  */
 
 const sinMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const esTactil = () => window.matchMedia('(pointer: coarse)').matches;
+const esTactil = () => window.matchMedia('(pointer: coarse), (hover: none)').matches || navigator.maxTouchPoints > 0;
 
 // Paleta del proyecto (coincide con styles.css)
 const COLOR_PAPEL = 0xefe6d6;
 const COLOR_CALIDO = 0xfff1dc;
 const COLOR_SUELO = 0xb9a988;
 
-export function crearVisor3D({ bus, raiz, lienzo, titulo, medidas, selector, carga, cargaTexto, error, pista, btnVolver, btnRestablecer }) {
+export function crearVisor3D({ bus, raiz, lienzo, titulo, medidas, selector, carga, cargaTexto, error, pista, gesto, btnVolver, btnRestablecer, btnAcercar, btnAlejar }) {
   let motor = null;        // se crea al primer uso
   let modeloActual = null; // { id, src, objeto, encuadre }
   let abierto = false;
@@ -32,6 +35,8 @@ export function crearVisor3D({ bus, raiz, lienzo, titulo, medidas, selector, car
 
   btnVolver.addEventListener('click', () => bus.dispatchEvent(new CustomEvent('visor3d:volver')));
   btnRestablecer.addEventListener('click', () => motor && modeloActual && encuadrar(modeloActual.encuadre, true));
+  btnAcercar?.addEventListener('click', () => zoom(0.78));
+  btnAlejar?.addEventListener('click', () => zoom(1 / 0.78));
   document.addEventListener('keydown', (e) => {
     if (abierto && e.key === 'Escape') bus.dispatchEvent(new CustomEvent('visor3d:volver'));
   });
@@ -51,6 +56,7 @@ export function crearVisor3D({ bus, raiz, lienzo, titulo, medidas, selector, car
     const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
     const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
     const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+    const { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js');
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -104,8 +110,24 @@ export function crearVisor3D({ bus, raiz, lienzo, titulo, medidas, selector, car
     // Al primer contacto: se detiene el giro automático y se oculta la pista
     controles.addEventListener('start', () => {
       controles.autoRotate = false;
-      pista.classList.add('visor3d__pista--oculta');
+      gesto?.classList.add('visor3d__gesto--oculto');
       animacionCamara = null;
+    });
+
+    // Doble toque / doble clic: acercarse al punto tocado del modelo
+    let ultimoToque = { t: 0, x: 0, y: 0 };
+    let inicioToque = null;
+    renderer.domElement.addEventListener('pointerdown', (e) => { inicioToque = { x: e.clientX, y: e.clientY }; });
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (!inicioToque || Math.hypot(e.clientX - inicioToque.x, e.clientY - inicioToque.y) > 10) return;
+      const ahora = performance.now();
+      const cerca = Math.hypot(e.clientX - ultimoToque.x, e.clientY - ultimoToque.y) < 40;
+      if (ahora - ultimoToque.t < 320 && cerca) {
+        ultimoToque.t = 0;
+        enfocarPunto(e.clientX, e.clientY);
+      } else {
+        ultimoToque = { t: ahora, x: e.clientX, y: e.clientY };
+      }
     });
 
     let animacionCamara = null;
@@ -130,13 +152,13 @@ export function crearVisor3D({ bus, raiz, lienzo, titulo, medidas, selector, car
       if (modeloActual && abierto) {
         // Si cambia la orientación, recalculamos la distancia ideal
         modeloActual.encuadre = calcularEncuadre(modeloActual.objeto);
-        controles.maxDistance = modeloActual.encuadre.distancia * 2.2;
+        controles.maxDistance = modeloActual.encuadre.distancia * 2;
       }
     }).observe(lienzo);
 
     motor = {
       THREE, renderer, escena, camara, controles, suelo, luzPrincipal, luzRelleno,
-      cargador: new GLTFLoader(), cache: new Map(),
+      cargador: new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), cache: new Map(),
       bucle, ajustarTamano,
       animarCamara(fn) { animacionCamara = fn; },
     };
@@ -182,10 +204,15 @@ export function crearVisor3D({ bus, raiz, lienzo, titulo, medidas, selector, car
 
     const fovV = THREE.MathUtils.degToRad(camara.fov);
     const fovH = 2 * Math.atan(Math.tan(fovV / 2) * camara.aspect);
-    const fov = Math.min(fovV, fovH); // en teléfonos verticales manda el ancho
-    const distancia = (esfera.radius / Math.sin(fov / 2)) * 1.08;
+    // El modelo ocupa ~66 % del alto (deja aire para la cabecera arriba y
+    // el selector y la pista abajo) y ~80 % del ancho. Manda la más exigente.
+    const anchoVisto = Math.hypot(tamano.x, tamano.z) * 0.85;
+    const distancia = Math.max(
+      (tamano.y / 2) / Math.tan(fovV / 2) / 0.66,
+      (anchoVisto / 2) / Math.tan(fovH / 2) / 0.8
+    ) + Math.max(tamano.x, tamano.z) / 2;
 
-    const objetivo = new THREE.Vector3(0, tamano.y * 0.48, 0);
+    const objetivo = new THREE.Vector3(0, tamano.y * 0.5, 0);
     // Vista inicial: de frente, levemente girada y desde un poco más arriba
     const direccion = new THREE.Vector3(0.38, 0.18, 1).normalize();
     const posicion = objetivo.clone().addScaledVector(direccion, distancia);
@@ -194,23 +221,59 @@ export function crearVisor3D({ bus, raiz, lienzo, titulo, medidas, selector, car
 
   /** Lleva la cámara al encuadre (con transición suave si `animado`). */
   function encuadrar(encuadre, animado) {
+    moverCamara(encuadre.posicion, encuadre.objetivo, animado);
+  }
+
+  /** Mueve cámara y punto de mira (con transición suave si `animado`). */
+  function moverCamara(posicion, objetivo, animado = true) {
     const { camara, controles } = motor;
-    controles.target.copy(encuadre.objetivo);
     if (!animado || sinMovimiento()) {
-      camara.position.copy(encuadre.posicion);
+      controles.target.copy(objetivo);
+      camara.position.copy(posicion);
       motor.animarCamara(null);
       controles.update();
       return;
     }
     const desde = camara.position.clone();
-    const hasta = encuadre.posicion.clone();
+    const hasta = posicion.clone();
+    const mirarDesde = controles.target.clone();
+    const mirarHasta = objetivo.clone();
     let t = 0;
     motor.animarCamara((dt) => {
-      t = Math.min(1, t + dt / 0.9);
+      t = Math.min(1, t + dt / 0.8);
       const k = 1 - Math.pow(1 - t, 3); // desaceleración suave
+      controles.target.lerpVectors(mirarDesde, mirarHasta, k);
       camara.position.lerpVectors(desde, hasta, k);
       if (t >= 1) motor.animarCamara(null);
     });
+  }
+
+  /** Acerca (factor < 1) o aleja (factor > 1) la cámara, dentro de los límites. */
+  function zoom(factor) {
+    if (!motor || !modeloActual) return;
+    const { camara, controles, THREE } = motor;
+    controles.autoRotate = false;
+    gesto?.classList.add('visor3d__gesto--oculto');
+    const dir = camara.position.clone().sub(controles.target);
+    const d = THREE.MathUtils.clamp(dir.length() * factor, controles.minDistance, controles.maxDistance);
+    moverCamara(controles.target.clone().addScaledVector(dir.normalize(), d), controles.target.clone());
+  }
+
+  /** Doble toque: lleva el punto de mira al detalle tocado y se acerca. */
+  function enfocarPunto(x, y) {
+    if (!motor || !modeloActual) return;
+    const { THREE, camara, controles, renderer } = motor;
+    const r = renderer.domElement.getBoundingClientRect();
+    const raton = new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
+    const rayo = new THREE.Raycaster();
+    rayo.setFromCamera(raton, camara);
+    const [impacto] = rayo.intersectObject(modeloActual.objeto, true);
+    if (!impacto) return;
+    controles.autoRotate = false;
+    gesto?.classList.add('visor3d__gesto--oculto');
+    const dir = camara.position.clone().sub(controles.target).normalize();
+    const d = Math.max(controles.minDistance, modeloActual.encuadre.distancia * 0.45);
+    moverCamara(impacto.point.clone().addScaledVector(dir, d), impacto.point.clone());
   }
 
   /** Ajusta luces, sombra y límites de zoom al tamaño del modelo. */
@@ -227,8 +290,8 @@ export function crearVisor3D({ bus, raiz, lienzo, titulo, medidas, selector, car
     s.far = r * 8;
     s.updateProjectionMatrix();
     luzRelleno.position.set(-r * 2, r, -r);
-    controles.minDistance = r * 0.55;
-    controles.maxDistance = encuadre.distancia * 2.2;
+    controles.minDistance = r * 0.3;
+    controles.maxDistance = encuadre.distancia * 2;
   }
 
   /** Pestañas para elegir entre varios modelos (p. ej., Comedia / Drama). */
@@ -315,9 +378,9 @@ export function crearVisor3D({ bus, raiz, lienzo, titulo, medidas, selector, car
       raiz.hidden = false;
       requestAnimationFrame(() => raiz.classList.add('visor3d--abierto'));
       pista.textContent = esTactil()
-        ? 'Arrastra para girar · Pellizca para ampliar'
-        : 'Arrastra para girar · Rueda para ampliar';
-      pista.classList.remove('visor3d__pista--oculta');
+        ? '1 dedo: girar · 2 dedos: acercar · Doble toque: detalle'
+        : 'Arrastra: girar · Rueda: acercar · Doble clic: detalle';
+      gesto?.classList.remove('visor3d__gesto--oculto');
       dibujarSelector(modelos, modelo.id);
       btnVolver.focus({ preventScroll: true });
       return mostrarModelo(modelo);

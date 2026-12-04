@@ -1,6 +1,6 @@
 # Barrio Concha y Toro
 
-Experiencia web interactiva de exploración arquitectónica patrimonial del Barrio Concha y Toro (Santiago de Chile), construida con **ilustraciones originales en capas**, efectos **2.5D**, **hotspots**, animaciones de **extracción** y **fichas** informativas. No depende de modelos 3D.
+Experiencia web interactiva de exploración arquitectónica patrimonial del Barrio Concha y Toro (Santiago de Chile), construida con **ilustraciones originales en capas**, efectos **2.5D**, **hotspots**, animaciones de **extracción**, **fichas** informativas y un **visor 3D** para analizar los detalles encontrados. Diseño de interfaz basado en el archivo Figma del proyecto.
 
 Diseñada primero para móviles; también funciona en computadores.
 
@@ -20,18 +20,30 @@ Los módulos de JavaScript no funcionan abriendo `index.html` con doble clic: ha
 ## Estructura
 
 ```
-index.html            Estructura de la página (portada, escena, extracción, ficha)
-styles.css            Diseño visual (mobile first)
+index.html            Estructura de todas las pantallas
+styles.css            Diseño visual (mobile first, tokens del Figma)
 main.js               Coordina los módulos mediante un bus de eventos
-data/elementos.js     CONTENIDO: escenas, capas, elementos, hotspots y fichas
-modules/navigation.js Direcciones (#/escena/...) y botón Atrás del navegador
+data/elementos.js     CONTENIDO: recorrido, paradas, misiones, modelos 3D y escena piloto
+modules/navigation.js Direcciones (#/mapa, #/parada/...) y botón Atrás del navegador
 modules/parallax.js   Visor 2.5D por capas
-modules/hotspots.js   Puntos interactivos sobre la ilustración
+modules/hotspots.js   Puntos interactivos (mapa, objetivos de la cámara, escena)
+modules/camara.js     Cámara simulada: buscar el detalle en la fachada
 modules/extraction.js Animación del elemento que se desprende de la fachada
-modules/ficha.js      Panel de información patrimonial
+modules/visor3d.js    Visor 3D (girar, acercar, doble toque para ver detalle)
+modules/ficha.js      Ficha del edificio y ficha de la escena piloto
+modules/ticket.js     Ticket coleccionable y galería
 images/               Ilustraciones (ver images/README.md)
-models/               En reserva; el proyecto no usa 3D
+models/               Modelos 3D optimizados; originales en models/originales/
+vendor/three/         Three.js 0.187.0 (copia local, licencia MIT)
 ```
+
+## Recorrido piloto (preentrega)
+
+Inicio → Mapa → Ficha del Teatro Carrera → Misión 1 (mascarones) → Cámara → ¡Encontrado! → Ver en 3D → Misión 2 (balcón) → … → Ticket coleccionable → Galería.
+
+- La **cámara es simulada**: se arrastra la ilustración de la fachada hasta encuadrar el detalle.
+- El progreso se guarda en el navegador (`localStorage`). Para empezar de cero: borrar los datos del sitio o abrir una ventana privada.
+- La escena ilustrada de la Etapa 1 se conserva en `#/escena/piloto`.
 
 ## Editar contenido
 
@@ -39,8 +51,10 @@ Todo el texto patrimonial está en `data/elementos.js`. Para corregir una ficha 
 
 ## Estado
 
-**Etapa 1 – Esqueleto funcional** con una escena piloto y contenido **provisional**.
+**Preentrega:** recorrido completo de un edificio (Teatro Carrera, 2 misiones). El texto de la Misión 2 es provisional. Las paradas 2 a 5 aparecen como "Próximamente".
 
 ## Publicación
 
-Funciona directamente en GitHub Pages (Settings → Pages → rama y carpeta raíz).
+Es un sitio estático: no necesita compilación ni servicios externos (salvo Google Fonts, que si falla solo cambia la tipografía).
+
+**GitHub Pages:** Settings → Pages → *Build and deployment* → Source: **Deploy from a branch** → Branch: **main** / **(root)** → Save. A los pocos minutos queda en `https://natisabelcar.github.io/barrio-concha-y-toro/`. El archivo `.nojekyll` evita que GitHub procese los archivos.

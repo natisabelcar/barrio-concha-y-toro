@@ -68,7 +68,9 @@ const visor3d = crearVisor3D({
   bus,
   raiz: $('visor3d'), lienzo: $('visor3d-lienzo'), titulo: $('visor3d-titulo'), medidas: $('visor3d-medidas'),
   selector: $('visor3d-selector'), carga: $('visor3d-carga'), cargaTexto: $('visor3d-carga-texto'),
-  error: $('visor3d-error'), pista: $('visor3d-pista'), btnVolver: $('visor3d-volver'), btnRestablecer: $('visor3d-restablecer'),
+  error: $('visor3d-error'), pista: $('visor3d-pista'), gesto: $('visor3d-gesto'),
+  btnVolver: $('visor3d-volver'), btnRestablecer: $('visor3d-restablecer'),
+  btnAcercar: $('visor3d-acercar'), btnAlejar: $('visor3d-alejar'),
 });
 
 // Recorrido
@@ -243,7 +245,7 @@ bus.addEventListener('camara:encontrado', async ({ detail: { objetivos } }) => {
   rotulo.textContent = objetivos.length > 1 ? '¡Los encontraste!' : '¡Lo encontraste!';
   await extraccion.extraer(
     { nombre: m.hallazgo.nombre, recortes: objetivos.map((o) => o.recorte) },
-    { lienzo: $('camara-lienzo'), zona: 'centro', escalaMax: 2.4 }
+    { lienzo: $('camara-lienzo'), zona: 'centro', escalaMax: 1.35 }
   );
   $('extraccion').classList.add('extraccion--celebra');
   await esperar(sinMovimiento() ? 300 : 1100);
