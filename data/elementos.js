@@ -133,3 +133,145 @@ export const elementos = {
     provisional: true,
   },
 };
+
+/* ==================================================================
+   RECORRIDO PATRIMONIAL (alineado con el diseño de Figma)
+   ------------------------------------------------------------------
+   Preentrega: experiencia piloto completa de UNA parada (Teatro
+   Carrera, con dos misiones). Las paradas 2 a 5 aparecen en el mapa
+   como "Próximamente". Para agregar un edificio en la entrega final
+   basta con completar su objeto en `paradas` (misma estructura que
+   el Teatro Carrera) y marcarlo `disponible: true`.
+
+   Coordenadas en % (0,0 = esquina superior izquierda de la imagen).
+   ================================================================== */
+
+export const recorrido = {
+  antetitulo: 'Ruta Patrimonial',
+  titulo: 'Mi Recorrido',
+  totalParadas: 5,
+  mapa: { src: 'images/mapa/mapa-recorrido.png', ancho: 420, alto: 478 },
+};
+
+const T = 'images/paradas/teatro-carrera';
+
+export const paradas = [
+  {
+    id: 'teatro-carrera',
+    numero: 1,
+    nombre: 'Teatro Carrera',
+    disponible: true,
+    mapa: { x: 45.5, y: 80.5 }, // posición del marcador "1" en el plano
+    comoLlegar: [
+      'Sal del Metro República hacia la Alameda.',
+      'Camina 4 cuadras hacia el oriente por la vereda sur.',
+      'Llega al edificio del Ex Teatro Carrera.',
+    ],
+    imagenes: {
+      foto: `${T}/foto.webp`,
+      circulo: `${T}/fachada-circulo.webp`,
+      // Vista que "ve" la cámara simulada (ilustración frontal)
+      fachada: { src: `${T}/fachada.webp`, ancho: 1078, alto: 1033 },
+    },
+    ficha: {
+      descripcion:
+        'Ubicado en los faldeos del histórico Barrio Concha & Toro, el Teatro Carrera fue inaugurado en la década de 1940, convirtiéndose rápidamente en un epicentro clave de la vida cultural, cinematográfica y teatral de Santiago durante el siglo XX.',
+      estilo:
+        'Art Déco Tardío y Racionalista, caracterizado por líneas geométricas puras, volúmenes imponentes y relieves ornamentales sobrios en su fachada.',
+    },
+    ticket: {
+      coleccionable: 1,
+      numero: 'Nº 00001',
+      codigo: 'TC-001-00001',
+      estilo: 'Art Decó Tardío y Racionalista',
+      lugarFecha: 'Santiago, Chile 1940.',
+    },
+    misiones: [
+      {
+        id: 'mascarones',
+        numero: 1,
+        boton: '¡Primera misión!',
+        instruccion:
+          '“Encuentra con tu cámara los dos mascarones de teatro en las pilastras de la fachada”',
+        aviso: '“Para completar esta misión in situ, activa los permisos de cámara”',
+        ilustracion: `${T}/mascarones-ilustracion.webp`,
+        // Objetivos que hay que encontrar en la fachada (cámara simulada)
+        objetivos: [
+          {
+            id: 'bufon',
+            nombre: 'Mascarón bufón',
+            punto: { x: 34.6, y: 66 },
+            recorte: { src: `${T}/mensula-bufon.png`, x: 30.52, y: 62.54, ancho: 8.26, alto: 13.46 },
+          },
+          {
+            id: 'rostro-femenino',
+            nombre: 'Mascarón de rostro femenino',
+            punto: { x: 66, y: 66 },
+            recorte: { src: `${T}/mensula-rostro-femenino.png`, x: 61.78, y: 62.54, ancho: 8.44, alto: 13.46 },
+          },
+        ],
+        hallazgo: {
+          nombre: 'Mascarones de la fachada',
+          imagen: `${T}/mascarones-foto.webp`,
+          datoCurioso:
+            'Estas caras representan las máscaras clásicas del Drama y la Comedia griega, adaptadas al estilo Art Decó.',
+        },
+        modelos: [
+          {
+            id: 'comedia',
+            etiqueta: 'Comedia',
+            titulo: 'Ménsula con mascarón bufón',
+            src: 'models/Mensula_mascaron_bufon.glb',
+            dimensiones: { ancho: 0.39, alto: 1.3, fondo: 0.37 },
+          },
+          {
+            id: 'drama',
+            etiqueta: 'Drama',
+            titulo: 'Ménsula con mascarón de rostro femenino',
+            src: 'models/Mensula_mascaron_rostro_femenino.glb',
+            dimensiones: { ancho: 0.39, alto: 1.26, fondo: 0.34 },
+          },
+        ],
+        provisional: false,
+      },
+      {
+        id: 'balcon',
+        numero: 2,
+        boton: '¡Segunda misión!',
+        instruccion:
+          '“Encuentra con tu cámara el balcón central con su puerta-ventana, sobre el acceso del teatro” [texto provisional]',
+        aviso: '“Para completar esta misión in situ, activa los permisos de cámara”',
+        ilustracion: `${T}/balcon-puerta-ventana.png`,
+        objetivos: [
+          {
+            id: 'balcon',
+            nombre: 'Balcón con puerta-ventana',
+            punto: { x: 50.5, y: 44 },
+            recorte: { src: `${T}/balcon-puerta-ventana.png`, x: 38.5, y: 27.49, ancho: 24.03, alto: 23.04 },
+          },
+        ],
+        hallazgo: {
+          nombre: 'Balcón con puerta-ventana',
+          imagen: `${T}/balcon-puerta-ventana.png`,
+          datoCurioso:
+            'El balcón central marca el eje de simetría de la fachada: desde él, el edificio se ordena en dos mitades idénticas, un recurso clásico para dar solemnidad al acceso. [Texto provisional]',
+        },
+        modelos: [
+          {
+            id: 'balcon',
+            etiqueta: 'Balcón',
+            titulo: 'Balcón con puerta-ventana',
+            src: 'models/Balcon_puerta_ventana.glb',
+            dimensiones: { ancho: 4.28, alto: 4.06, fondo: 1.36 },
+          },
+        ],
+        provisional: true,
+      },
+    ],
+  },
+  // Paradas de la entrega final (por ahora solo marcadores en el mapa)
+  { id: 'parada-2', numero: 2, nombre: 'Próximamente', disponible: false, mapa: { x: 73.3, y: 71.5 } },
+  { id: 'parada-3', numero: 3, nombre: 'Próximamente', disponible: false, mapa: { x: 72.9, y: 53.6 } },
+  { id: 'parada-4', numero: 4, nombre: 'Próximamente', disponible: false, mapa: { x: 86.2, y: 40.8 } },
+  { id: 'parada-5', numero: 5, nombre: 'Próximamente', disponible: false, mapa: { x: 84.5, y: 28.2 } },
+];

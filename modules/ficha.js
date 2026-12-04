@@ -87,3 +87,53 @@ export function crearFicha({ panel, contenido, botonCerrar, bus }) {
     estaAbierta: () => abierta,
   };
 }
+
+/* ------------------------------------------------------------------
+   FICHA DEL EDIFICIO (recorrido, diseño Figma)
+   Llena la pantalla de la parada: foto, historia, estilo, botones de
+   misión y avance. `completada(m)` indica si una misión está terminada.
+   ------------------------------------------------------------------ */
+export function llenarFichaParada(contenedor, parada, { completada, rutaMision, rutaTicket, tieneTicket }) {
+  const n = (etiqueta, clase, texto) => {
+    const e = document.createElement(etiqueta);
+    if (clase) e.className = clase;
+    if (texto != null) e.textContent = texto;
+    return e;
+  };
+
+  const foto = document.createElement('img');
+  foto.className = 'parada__foto';
+  foto.src = parada.imagenes.foto;
+  foto.alt = `Fotografía del ${parada.nombre}`;
+
+  const nombre = n('h1', 'titulo-serif parada__nombre', parada.nombre);
+  nombre.id = 'parada-nombre';
+
+  const acciones = n('div', 'parada__misiones');
+  const pendiente = parada.misiones.find((m) => !completada(m));
+  parada.misiones.forEach((m) => {
+    const hecha = completada(m);
+    const a = n('a', `boton boton--mayus ${hecha ? 'boton--hecho' : m === pendiente ? 'boton--arcoiris' : 'boton--secundario'}`);
+    a.href = rutaMision(m);
+    a.textContent = hecha ? `✓ Misión ${m.numero} completada` : m.boton;
+    acciones.append(a);
+  });
+  if (tieneTicket) {
+    const t = n('a', 'boton boton--arcoiris boton--mayus', 'Ver mi ticket');
+    t.href = rutaTicket;
+    acciones.append(t);
+  }
+
+  const pasos = n('div', 'pasos');
+  pasos.setAttribute('data-pasos', '');
+
+  contenedor.replaceChildren(
+    foto,
+    nombre,
+    n('p', 'parada__texto', parada.ficha.descripcion),
+    n('p', 'parada__subtitulo', 'Estilo arquitectónico:'),
+    n('p', 'parada__texto', parada.ficha.estilo),
+    acciones,
+    pasos
+  );
+}

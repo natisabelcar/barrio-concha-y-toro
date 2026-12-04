@@ -1,22 +1,41 @@
 /**
  * EXTRACCIÓN · El elemento se "desprende" de la ilustración
  * ------------------------------------------------------------------
- * Toma el recorte PNG del elemento, lo coloca exactamente sobre su
- * posición en la escena y lo traslada a una zona destacada de la
- * pantalla, mientras un velo atenúa el resto.
+ * Toma el recorte PNG de cada pieza, lo coloca exactamente sobre su
+ * posición en la imagen de origen (el "lienzo") y lo traslada a una
+ * zona destacada de la pantalla, mientras un velo atenúa el resto.
+ * Es el momento principal de la experiencia.
  *
- * ETAPA 1: traslado simple (base técnica, sin coreografía).
- * ETAPA 4: aquí se construirá el momento principal: elevación con
- *          sombra, leve giro 2.5D, hueco en la fachada, etc.
+ * Admite una o varias piezas a la vez (p. ej., los dos mascarones):
+ *   extraer({ recorte })            → una pieza (escena de la Etapa 1)
+ *   extraer({ recortes: [a, b] })   → varias piezas, lado a lado
+ *
+ * Opciones:
+ *   lienzo     elemento sobre el que se miden las coordenadas en %
+ *   zona       'ficha' (deja espacio a la ficha) | 'centro'
+ *   escalaMax  ampliación máxima (evita pixelar recortes pequeños)
  */
 
 const sinMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function crearExtraccion({ capa, pieza, lienzo }) {
-  let actual = null; // { elemento, origen, animacion }
+export function crearExtraccion({ capa, pieza, lienzo: lienzoBase }) {
+  let actual = null; // { elemento, animaciones }
+  const piezas = [pieza];
 
-  /** Rectángulo (en px de pantalla) que ocupa el recorte dentro de la escena. */
-  function rectOrigen(recorte) {
+  /** Devuelve (creando si hace falta) tantas <img> como piezas se necesiten. */
+  function prepararPiezas(n) {
+    while (piezas.length < n) {
+      const img = pieza.cloneNode();
+      img.removeAttribute('id');
+      capa.append(img);
+      piezas.push(img);
+    }
+    piezas.forEach((img, i) => { img.hidden = i >= n; });
+    return piezas.slice(0, n);
+  }
+
+  /** Rectángulo (en px de pantalla) que ocupa el recorte dentro del lienzo. */
+  function rectOrigen(recorte, lienzo) {
     const r = lienzo.getBoundingClientRect();
     return {
       x: r.left + (recorte.x / 100) * r.width,
@@ -26,82 +45,94 @@ export function crearExtraccion({ capa, pieza, lienzo }) {
     };
   }
 
-  /**
-   * Zona de destino: espacio libre que deja la ficha.
-   * Móvil: mitad superior. Escritorio: a la izquierda del panel.
-   */
-  function rectDestino(origen) {
+  /** Zona libre de la pantalla donde se exhiben las piezas. */
+  function zonaDestino(tipo) {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const escritorio = window.matchMedia('(min-width: 900px) and (orientation: landscape)').matches;
-    const zona = escritorio
+    if (tipo === 'centro') return { x: 0, y: vh * 0.12, ancho: vw, alto: vh * 0.56 };
+    return escritorio
       ? { x: 0, y: 0, ancho: vw - Math.min(440, vw * 0.4), alto: vh }
       : { x: 0, y: 56, ancho: vw, alto: vh * 0.42 - 56 };
-
-    const margen = 24;
-    const escala = Math.min(
-      (zona.ancho - margen * 2) / origen.ancho,
-      (zona.alto - margen * 2) / origen.alto,
-      3
-    );
-    const ancho = origen.ancho * escala;
-    const alto = origen.alto * escala;
-    return {
-      x: zona.x + (zona.ancho - ancho) / 2,
-      y: zona.y + (zona.alto - alto) / 2,
-      ancho,
-      alto,
-    };
   }
 
-  function transformDe(origen, destino) {
+  /** Distribuye las piezas lado a lado, con una escala común, centradas en la zona. */
+  function rectsDestino(origenes, zona, escalaMax) {
+    const margen = 24;
+    const separacion = 20;
+    const anchoTotal = origenes.reduce((s, o) => s + o.ancho, 0);
+    const altoMax = Math.max(...origenes.map((o) => o.alto));
+    const libre = zona.ancho - margen * 2 - separacion * (origenes.length - 1);
+    const escala = Math.min(libre / anchoTotal, (zona.alto - margen * 2) / altoMax, escalaMax);
+
+    const anchoGrupo = anchoTotal * escala + separacion * (origenes.length - 1);
+    let x = zona.x + (zona.ancho - anchoGrupo) / 2;
+    return origenes.map((o) => {
+      const r = { x, y: zona.y + (zona.alto - o.alto * escala) / 2, ancho: o.ancho * escala, alto: o.alto * escala };
+      x += r.ancho + separacion;
+      return r;
+    });
+  }
+
+  function transformDe(origen, destino, extra = '') {
     const dx = destino.x - origen.x;
     const dy = destino.y - origen.y;
     const s = destino.ancho / origen.ancho;
-    return `translate(${dx}px, ${dy}px) scale(${s})`;
+    return `translate(${dx}px, ${dy}px) scale(${s}) ${extra}`;
   }
 
   return {
-    /** Extrae el elemento. Resuelve cuando la animación termina. */
-    async extraer(elemento) {
-      const origen = rectOrigen(elemento.recorte);
-      const destino = rectDestino(origen);
+    /** Extrae la(s) pieza(s). Resuelve cuando la animación termina. */
+    async extraer(elemento, { lienzo = lienzoBase, zona = 'ficha', escalaMax = 3 } = {}) {
+      const recortes = elemento.recortes ?? [elemento.recorte];
+      const imgs = prepararPiezas(recortes.length);
+      const origenes = recortes.map((r) => rectOrigen(r, lienzo));
+      const destinos = rectsDestino(origenes, zonaDestino(zona), escalaMax);
 
-      if (pieza.getAttribute('src') !== elemento.recorte.src) pieza.src = elemento.recorte.src;
-      pieza.alt = elemento.nombre;
-      Object.assign(pieza.style, {
-        left: `${origen.x}px`,
-        top: `${origen.y}px`,
-        width: `${origen.ancho}px`,
-        height: `${origen.alto}px`,
-      });
-
-      try { await pieza.decode(); } catch { /* si falla, igual continúa */ }
+      await Promise.all(imgs.map(async (img, i) => {
+        if (img.getAttribute('src') !== recortes[i].src) img.src = recortes[i].src;
+        img.alt = i === 0 ? elemento.nombre ?? '' : '';
+        const o = origenes[i];
+        Object.assign(img.style, { left: `${o.x}px`, top: `${o.y}px`, width: `${o.ancho}px`, height: `${o.alto}px` });
+        try { await img.decode(); } catch { /* si falla, igual continúa */ }
+      }));
 
       capa.classList.add('extraccion--activa');
-      const fin = transformDe(origen, destino);
-      const animacion = pieza.animate(
-        [{ transform: 'none' }, { transform: fin }],
-        { duration: sinMovimiento() ? 0 : 550, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' }
-      );
-      actual = { elemento, animacion };
-      await animacion.finished.catch(() => {});
+      const quieto = sinMovimiento();
+      const animaciones = imgs.map((img, i) => {
+        const o = origenes[i];
+        const d = destinos[i];
+        // 1) se despega (leve elevación) · 2) vuela con un giro 2.5D · 3) se asienta
+        const despegue = `translate(0px, ${-o.alto * 0.08}px) scale(1.06) rotateX(8deg)`;
+        const vuelo = transformDe(o, d, `rotateY(${i % 2 ? -14 : 14}deg) rotateX(6deg)`);
+        return img.animate(
+          [
+            { transform: 'none', filter: 'drop-shadow(0 0 0 rgba(43,38,32,0))' },
+            { transform: despegue, filter: 'drop-shadow(0 10px 10px rgba(43,38,32,.35))', offset: 0.22 },
+            { transform: vuelo, offset: 0.78 },
+            { transform: transformDe(o, d), filter: 'drop-shadow(0 22px 24px rgba(43,38,32,.35))' },
+          ],
+          { duration: quieto ? 0 : 1100, delay: quieto ? 0 : i * 90, easing: 'cubic-bezier(.3,.6,.2,1)', fill: 'forwards' }
+        );
+      });
+      actual = { elemento, animaciones };
+      await Promise.all(animaciones.map((a) => a.finished.catch(() => {})));
     },
 
-    /** Devuelve el elemento a su lugar y oculta la capa. */
+    /** Devuelve las piezas a su lugar y oculta la capa. */
     async devolver() {
       if (!actual) return;
-      const { animacion } = actual;
+      const { animaciones } = actual;
       actual = null;
       capa.classList.remove('extraccion--activa');
-      animacion.reverse();
-      await animacion.finished.catch(() => {});
-      animacion.cancel();
+      animaciones.forEach((a) => a.reverse());
+      await Promise.all(animaciones.map((a) => a.finished.catch(() => {})));
+      animaciones.forEach((a) => a.cancel());
     },
 
-    /** Oculta todo al instante (por ejemplo, al salir de la escena). */
+    /** Oculta todo al instante (por ejemplo, al cambiar de pantalla). */
     reiniciar() {
-      actual?.animacion.cancel();
+      actual?.animaciones.forEach((a) => a.cancel());
       actual = null;
       capa.classList.remove('extraccion--activa');
     },

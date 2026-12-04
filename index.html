@@ -3,18 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Exploración ilustrada e interactiva de la arquitectura patrimonial del Barrio Concha y Toro, Santiago de Chile.">
-  <meta name="theme-color" content="#efe6d6">
-  <title>Barrio Concha y Toro · Exploración arquitectónica</title>
+  <meta name="description" content="Recorrido patrimonial interactivo por el Barrio Concha y Toro, Santiago de Chile.">
+  <meta name="theme-color" content="#f8f1e5">
+  <title>Barrio Concha y Toro · Recorrido Patrimonial</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Work+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@400;500;600&family=Inter:wght@400;600;700&family=Nunito+Sans:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Work+Sans:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="styles.css">
+
+  <!-- Three.js (solo se descarga al abrir el visor 3D). Versión fijada. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
 
-  <!-- Barra superior: marca + botón volver -->
+  <!-- Barra superior (solo en la escena ilustrada de la Etapa 1) -->
   <header class="barra" id="barra">
     <button class="barra__volver" id="btn-volver" type="button" aria-label="Volver" hidden>
       <span aria-hidden="true">←</span>
@@ -25,19 +35,143 @@
 
   <main id="app">
 
-    <!-- VISTA 1 · Portada -->
-    <section class="vista vista--portada" id="vista-portada" data-vista="portada" aria-labelledby="portada-titulo">
-      <div class="portada">
-        <p class="portada__antetitulo" id="portada-lugar"></p>
-        <h1 class="portada__titulo" id="portada-titulo"></h1>
-        <p class="portada__subtitulo" id="portada-subtitulo"></p>
-        <hr class="portada__filete" aria-hidden="true">
-        <p class="portada__intro" id="portada-intro"></p>
-        <a class="boton" id="portada-comenzar" href="#/escena/piloto">Comenzar recorrido</a>
+    <!-- ============ INICIO ============ -->
+    <section class="vista pantalla inicio" id="vista-portada" data-vista="portada" aria-labelledby="inicio-titulo">
+      <div class="capiteles" aria-hidden="true"></div>
+      <p class="inicio__antetitulo">Recorrido Patrimonial</p>
+      <div class="inicio__ilustracion">
+        <span class="halo" aria-hidden="true"></span>
+        <img src="images/inicio/casona.webp" alt="Ilustración de una casona de esquina del barrio" width="760" height="873">
+      </div>
+      <img class="inicio__lema" src="images/ui/aprender-a-mirar.svg" alt="Aprender a mirar" width="257" height="29">
+      <h1 class="inicio__logo" id="inicio-titulo">
+        <img src="images/ui/logo-concha-toro.svg" alt="Concha &amp; Toro" width="405" height="43">
+      </h1>
+      <a class="boton boton--arcoiris inicio__comenzar" id="portada-comenzar" href="#/mapa">Comenzar Recorrido</a>
+      <img class="inicio__peatona" src="images/inicio/peatona.webp" alt="" width="480" height="696">
+      <div class="adoquines" aria-hidden="true"></div>
+    </section>
+
+    <!-- ============ MAPA · MI RECORRIDO ============ -->
+    <section class="vista pantalla con-tabs" id="vista-mapa" data-vista="mapa" aria-labelledby="mapa-titulo" hidden>
+      <div class="capiteles" aria-hidden="true"></div>
+      <header class="cabecera">
+        <p class="antetitulo" id="mapa-antetitulo"></p>
+        <h1 class="titulo-serif" id="mapa-titulo"></h1>
+      </header>
+      <div class="tarjeta mapa">
+        <div class="mapa__lienzo" id="mapa-lienzo">
+          <img class="mapa__imagen" id="mapa-imagen" alt="Mapa ilustrado del recorrido por el Barrio Concha y Toro">
+          <div class="mapa__puntos" id="mapa-puntos"></div>
+        </div>
+      </div>
+      <article class="tarjeta resumen" id="mapa-resumen" aria-live="polite"></article>
+      <p class="aviso-flotante" id="aviso" role="status"></p>
+    </section>
+
+    <!-- ============ FICHA DEL EDIFICIO ============ -->
+    <section class="vista pantalla con-tabs" id="vista-parada" data-vista="parada" aria-labelledby="parada-nombre" hidden>
+      <div class="capiteles" aria-hidden="true"></div>
+      <a class="volver" href="#/mapa" aria-label="Volver al mapa">←</a>
+      <div class="tarjeta tarjeta--alta parada" id="parada-contenido"></div>
+    </section>
+
+    <!-- ============ MISIÓN ============ -->
+    <section class="vista pantalla con-tabs" id="vista-mision" data-vista="mision" aria-labelledby="mision-titulo" hidden>
+      <div class="capiteles" aria-hidden="true"></div>
+      <a class="volver" id="mision-volver" href="#/mapa" aria-label="Volver a la ficha del edificio">←</a>
+      <div class="lente" aria-hidden="true">
+        <img src="images/ui/icono-camara.svg" alt="" width="38" height="42">
+      </div>
+      <div class="tarjeta tarjeta--alta mision">
+        <h1 class="titulo-serif mision__edificio" id="mision-edificio"></h1>
+        <div class="recuadro">
+          <p class="mision__numero" id="mision-titulo"></p>
+          <p class="mision__instruccion" id="mision-instruccion"></p>
+          <img class="mision__ilustracion" id="mision-ilustracion" alt="">
+          <button class="boton boton--arcoiris boton--mayus" id="mision-activar" type="button">Activar cámara</button>
+          <p class="mision__aviso" id="mision-aviso"></p>
+        </div>
       </div>
     </section>
 
-    <!-- VISTA 2 · Escena ilustrada (capas 2.5D + hotspots) -->
+    <!-- ============ CÁMARA (simulada) ============ -->
+    <section class="vista camara" id="vista-camara" data-vista="camara" aria-label="Cámara: busca el detalle en la fachada" hidden>
+      <div class="camara__visor" id="camara-visor">
+        <div class="camara__mundo" id="camara-mundo">
+          <div class="camara__lienzo" id="camara-lienzo">
+            <div class="camara__capas" id="camara-capas"></div>
+            <div class="camara__objetivos" id="camara-objetivos"></div>
+          </div>
+        </div>
+        <div class="camara__marco" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <div class="camara__reticula" aria-hidden="true"></div>
+      </div>
+      <header class="camara__cabecera">
+        <button class="camara__cerrar" id="camara-cerrar" type="button" aria-label="Cerrar cámara">×</button>
+        <p class="camara__mision" id="camara-mision"></p>
+        <p class="camara__estado" id="camara-estado"><span class="camara__punto" aria-hidden="true"></span><span id="camara-estado-texto">Buscando…</span></p>
+      </header>
+      <p class="camara__pista" id="camara-pista">Arrastra para mover la cámara</p>
+      <footer class="camara__pie">
+        <p class="camara__instruccion" id="camara-instruccion"></p>
+        <p class="camara__mensaje" id="camara-mensaje" role="status"></p>
+        <button class="boton boton--arcoiris boton--mayus" id="camara-encontre" type="button">¡Ya lo encontré!</button>
+      </footer>
+    </section>
+
+    <!-- ============ MISIÓN COMPLETADA ============ -->
+    <section class="vista pantalla con-tabs" id="vista-encontrado" data-vista="encontrado" aria-labelledby="encontrado-titulo" hidden>
+      <div class="capiteles" aria-hidden="true"></div>
+      <div class="lente lente--hallazgo">
+        <img id="encontrado-imagen" alt="">
+        <span class="destellos" aria-hidden="true"></span>
+      </div>
+      <div class="tarjeta tarjeta--alta encontrado">
+        <h1 class="titulo-serif" id="encontrado-edificio"></h1>
+        <div class="recuadro">
+          <p class="encontrado__titulo" id="encontrado-titulo"></p>
+          <span class="check" aria-hidden="true"></span>
+          <div class="barra-progreso" aria-hidden="true"><span id="encontrado-barra"></span></div>
+          <p class="encontrado__sabias">¿Sabías qué…?</p>
+          <p class="encontrado__dato" id="encontrado-dato"></p>
+          <button class="boton boton--secundario boton--mayus" id="encontrado-3d" type="button">Ver en 3D</button>
+          <a class="boton boton--arcoiris boton--mayus" id="encontrado-seguir" href="#/mapa">Seguir mi recorrido</a>
+        </div>
+        <div class="pasos" data-pasos></div>
+      </div>
+    </section>
+
+    <!-- ============ TICKET COLECCIONABLE ============ -->
+    <section class="vista pantalla con-tabs" id="vista-ticket" data-vista="ticket" aria-labelledby="ticket-titulo" hidden>
+      <div class="capiteles" aria-hidden="true"></div>
+      <header class="cabecera">
+        <p class="antetitulo">Ruta Patrimonial</p>
+        <p class="titulo-serif titulo-serif--suave">Concha &amp; Toro</p>
+      </header>
+      <div class="tarjeta felicidades">
+        <button class="girar" id="ticket-girar" type="button" aria-pressed="false" aria-label="Ver el reverso del ticket">
+          <span aria-hidden="true">⟲</span>
+        </button>
+        <h1 class="titulo-serif felicidades__titulo" id="ticket-titulo">¡Felicidades!</h1>
+        <p class="felicidades__texto" id="ticket-subtitulo"></p>
+        <div class="ticket-escena"><div class="ticket" id="ticket"></div></div>
+        <a class="boton boton--arcoiris boton--mayus" href="#/tickets">Ver mi galería</a>
+      </div>
+    </section>
+
+    <!-- ============ GALERÍA DE TICKETS ============ -->
+    <section class="vista pantalla con-tabs" id="vista-tickets" data-vista="tickets" aria-labelledby="tickets-titulo" hidden>
+      <div class="capiteles" aria-hidden="true"></div>
+      <header class="cabecera">
+        <p class="antetitulo">Ruta Patrimonial</p>
+        <h1 class="titulo-serif" id="tickets-titulo">Mi Galería de Tickets</h1>
+        <p class="galeria__contador" id="tickets-contador"></p>
+      </header>
+      <div class="galeria" id="tickets-galeria"></div>
+    </section>
+
+    <!-- ============ ESCENA ILUSTRADA (Etapa 1, se conserva) ============ -->
     <section class="vista vista--escena" id="vista-escena" data-vista="escena" aria-labelledby="escena-titulo" hidden>
       <div class="escena">
         <!-- El "lienzo" mantiene la proporción de la ilustración; capas y hotspots usan % dentro de él -->
@@ -55,18 +189,50 @@
 
   </main>
 
+  <!-- Barra de navegación inferior (diseño Figma) -->
+  <nav class="tabs" id="tabs" aria-label="Navegación principal">
+    <a class="tabs__item" href="#/" data-tab="inicio" aria-label="Inicio"><img src="images/ui/icono-inicio.svg" alt="" width="33" height="31"></a>
+    <a class="tabs__item" href="#/mapa" data-tab="camara" id="tab-camara" aria-label="Cámara"><img src="images/ui/icono-camara.svg" alt="" width="38" height="42"></a>
+    <a class="tabs__item" href="#/mapa" data-tab="mapa" aria-label="Mapa"><img src="images/ui/icono-mapa.svg" alt="" width="32" height="27"></a>
+    <a class="tabs__item" href="#/tickets" data-tab="tickets" aria-label="Mis tickets"><img src="images/ui/icono-ticket.svg" alt="" width="45" height="45"></a>
+  </nav>
+
   <!-- Capa de EXTRACCIÓN: aquí "vuela" el elemento recortado -->
   <div class="extraccion" id="extraccion" aria-hidden="true">
     <div class="extraccion__velo"></div>
     <img class="extraccion__pieza" id="extraccion-pieza" alt="">
+    <p class="extraccion__rotulo" id="extraccion-rotulo"></p>
   </div>
 
-  <!-- FICHA patrimonial (hoja inferior en móvil, panel lateral en escritorio) -->
+  <!-- FICHA de la escena ilustrada (hoja inferior en móvil, panel lateral en escritorio) -->
   <aside class="ficha" id="ficha" role="dialog" aria-modal="true" aria-labelledby="ficha-nombre" hidden>
     <div class="ficha__asa" aria-hidden="true"></div>
     <button class="ficha__cerrar" id="ficha-cerrar" type="button" aria-label="Cerrar ficha">×</button>
     <div class="ficha__contenido" id="ficha-contenido" tabindex="-1"></div>
   </aside>
+
+  <!-- VISOR 3D: análisis tridimensional del elemento encontrado -->
+  <div class="visor3d" id="visor3d" role="dialog" aria-modal="true" aria-labelledby="visor3d-titulo" hidden>
+    <div class="visor3d__lienzo" id="visor3d-lienzo"></div>
+    <header class="visor3d__cabecera">
+      <button class="visor3d__volver" id="visor3d-volver" type="button" aria-label="Volver a la misión completada">←</button>
+      <div>
+        <p class="visor3d__antetitulo">Análisis 3D</p>
+        <h2 class="visor3d__titulo" id="visor3d-titulo"></h2>
+        <p class="visor3d__medidas" id="visor3d-medidas"></p>
+      </div>
+    </header>
+    <div class="visor3d__selector" id="visor3d-selector" role="group" aria-label="Elegir modelo" hidden></div>
+    <div class="visor3d__carga" id="visor3d-carga" role="status">
+      <span class="visor3d__giro" aria-hidden="true"></span>
+      <span id="visor3d-carga-texto">Cargando modelo…</span>
+    </div>
+    <div class="visor3d__error" id="visor3d-error" role="alert" hidden><p></p></div>
+    <footer class="visor3d__pie">
+      <p class="visor3d__pista" id="visor3d-pista"></p>
+      <button class="visor3d__restablecer" id="visor3d-restablecer" type="button">Restablecer vista</button>
+    </footer>
+  </div>
 
   <noscript>
     <p class="aviso">Esta experiencia necesita JavaScript activado para funcionar.</p>

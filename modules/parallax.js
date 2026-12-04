@@ -4,13 +4,14 @@
  * Monta las capas PNG de una escena una sobre otra dentro del "lienzo".
  * Cada capa guarda su `profundidad` (0 = lejana, 1 = cercana).
  *
- * ETAPA 1: solo monta y apila las capas (imagen estática).
- * ETAPA 5: aquí se agregará el movimiento según el puntero, el scroll
- *          y la inclinación del teléfono (métodos activar/desactivar).
+ * activar()/desactivar(): vaivén suave + respuesta al puntero (se usa
+ * en la cámara simulada). Pendiente para la entrega final: inclinación
+ * real del teléfono (giroscopio).
  */
 
 export function crearParallax({ lienzo, contenedorCapas }) {
   let capas = [];
+  let movimiento = null; // { raf, alMover } mientras está activo
 
   /** Carga una imagen y resuelve cuando está lista (o falla sin bloquear). */
   function cargar(img) {
@@ -55,8 +56,42 @@ export function crearParallax({ lienzo, contenedorCapas }) {
       return capas.find((c) => c.id === id)?.img ?? null;
     },
 
-    // Se implementan en la Etapa 5
-    activar() {},
-    desactivar() {},
+    /**
+     * Activa el movimiento 2.5D: un vaivén suave (como una cámara en la
+     * mano) más un desplazamiento según el puntero. Cada capa se mueve
+     * en proporción a su `profundidad`. Respeta "reducir movimiento".
+     */
+    activar({ amplitud = 6, puntero = 10 } = {}) {
+      this.desactivar();
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      let px = 0;
+      let py = 0;
+      const alMover = (e) => {
+        const r = lienzo.getBoundingClientRect();
+        px = ((e.clientX - r.left) / r.width - 0.5) * 2;
+        py = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      };
+      window.addEventListener('pointermove', alMover);
+      const inicio = performance.now();
+      const cuadro = (ahora) => {
+        const t = (ahora - inicio) / 1000;
+        const sx = Math.sin(t * 0.7) * amplitud + Math.sin(t * 1.9) * amplitud * 0.3;
+        const sy = Math.cos(t * 0.55) * amplitud * 0.6;
+        capas.forEach(({ img, profundidad }) => {
+          const k = 0.4 + profundidad;
+          img.style.transform = `translate3d(${(sx - px * puntero) * k}px, ${(sy - py * puntero) * k}px, 0)`;
+        });
+        movimiento.raf = requestAnimationFrame(cuadro);
+      };
+      movimiento = { raf: requestAnimationFrame(cuadro), alMover };
+    },
+
+    desactivar() {
+      if (!movimiento) return;
+      cancelAnimationFrame(movimiento.raf);
+      window.removeEventListener('pointermove', movimiento.alMover);
+      movimiento = null;
+      capas.forEach(({ img }) => { img.style.transform = ''; });
+    },
   };
 }

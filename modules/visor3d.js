@@ -9,9 +9,9 @@
  * (importación dinámica). La experiencia 2.5D no depende de él.
  * La versión de Three.js se fija en el "importmap" de index.html.
  *
- * Este módulo no sabe nada de rutas ni fichas: recibe un objeto
- * `modelo3d` (de data/elementos.js) y avisa en el bus cuando el
- * usuario pide volver (`visor3d:volver`). Así podrá reutilizarse más
+ * Este módulo no sabe nada de rutas ni fichas: recibe una lista de
+ * modelos (de data/elementos.js) y avisa en el bus cuando el usuario
+ * pide volver (`visor3d:volver`) o elige otro modelo (`visor3d:modelo`). Así podrá reutilizarse más
  * adelante, por ejemplo, desde una experiencia con cámara real o
  * realidad aumentada (la carga de modelos queda en `cargarModelo`).
  */
@@ -24,9 +24,9 @@ const COLOR_PAPEL = 0xefe6d6;
 const COLOR_CALIDO = 0xfff1dc;
 const COLOR_SUELO = 0xb9a988;
 
-export function crearVisor3D({ bus, raiz, lienzo, titulo, medidas, carga, cargaTexto, error, pista, btnVolver, btnRestablecer }) {
+export function crearVisor3D({ bus, raiz, lienzo, titulo, medidas, selector, carga, cargaTexto, error, pista, btnVolver, btnRestablecer }) {
   let motor = null;        // se crea al primer uso
-  let modeloActual = null; // { src, objeto, encuadre }
+  let modeloActual = null; // { id, src, objeto, encuadre }
   let abierto = false;
   let solicitud = 0;       // evita que una carga lenta se muestre tras cerrar
 
@@ -231,66 +231,99 @@ export function crearVisor3D({ bus, raiz, lienzo, titulo, medidas, carga, cargaT
     controles.maxDistance = encuadre.distancia * 2.2;
   }
 
+  /** Pestañas para elegir entre varios modelos (p. ej., Comedia / Drama). */
+  function dibujarSelector(modelos, activo) {
+    selector.replaceChildren();
+    selector.hidden = modelos.length < 2;
+    modelos.forEach((m) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'visor3d__opcion';
+      b.textContent = m.etiqueta ?? m.titulo;
+      b.setAttribute('aria-pressed', String(m.id === activo));
+      b.addEventListener('click', () => {
+        if (m.id === modeloActual?.id) return;
+        bus.dispatchEvent(new CustomEvent('visor3d:modelo', { detail: { id: m.id } }));
+        mostrarModelo(m);
+      });
+      selector.append(b);
+    });
+  }
+
+  /** Carga y muestra un modelo dentro del visor ya abierto. */
+  async function mostrarModelo(modelo3d) {
+    const miSolicitud = ++solicitud;
+    [...selector.children].forEach((b, i) => b.setAttribute('aria-pressed', String(listaModelos[i]?.id === modelo3d.id)));
+    titulo.textContent = modelo3d.titulo;
+    const d = modelo3d.dimensiones;
+    medidas.textContent = d ? `${d.ancho} × ${d.alto} × ${d.fondo} m` : '';
+    cargaTexto.textContent = 'Cargando modelo…';
+    estado('cargando');
+
+    try {
+      await iniciarMotor();
+    } catch (e) {
+      console.error('[visor3d] No se pudo iniciar Three.js', e);
+      return estado('error', 'No fue posible iniciar el visor 3D. Revisa tu conexión a internet o prueba con otro navegador.');
+    }
+    if (miSolicitud !== solicitud) return;
+
+    const { escena, renderer, controles } = motor;
+    motor.ajustarTamano();
+
+    let grupo;
+    try {
+      grupo = await cargarModelo(modelo3d.src, (p) => {
+        cargaTexto.textContent = `Cargando modelo… ${Math.round(p * 100)} %`;
+      });
+    } catch (e) {
+      console.error('[visor3d] No se pudo cargar el modelo', modelo3d.src, e);
+      return estado('error', 'No fue posible cargar el modelo 3D.');
+    }
+    if (miSolicitud !== solicitud) return;
+
+    if (modeloActual) escena.remove(modeloActual.objeto);
+    escena.add(grupo);
+    const encuadre = calcularEncuadre(grupo);
+    modeloActual = { id: modelo3d.id, src: modelo3d.src, objeto: grupo, encuadre };
+    prepararEscena(encuadre);
+
+    // Entrada: la cámara se acerca desde más lejos y gira lentamente
+    const inicio = encuadre.objetivo.clone().add(
+      encuadre.posicion.clone().sub(encuadre.objetivo).multiplyScalar(1.6).applyAxisAngle(new motor.THREE.Vector3(0, 1, 0), -0.6)
+    );
+    motor.camara.position.copy(sinMovimiento() ? encuadre.posicion : inicio);
+    controles.autoRotate = !sinMovimiento();
+    encuadrar(encuadre, true);
+
+    renderer.setAnimationLoop(motor.bucle);
+    estado('listo');
+  }
+
+  let listaModelos = [];
+
   // ---------- API pública ----------
   return {
-    /** Abre el visor con un `modelo3d` de data/elementos.js. */
-    async abrir(modelo3d, nombreElemento) {
-      const miSolicitud = ++solicitud;
+    /**
+     * Abre el visor con una lista de modelos (data/elementos.js) y
+     * muestra el indicado por `idActivo` (o el primero).
+     */
+    abrir(modelos, idActivo) {
+      listaModelos = modelos;
+      const modelo = modelos.find((m) => m.id === idActivo) ?? modelos[0];
       abierto = true;
       raiz.hidden = false;
       requestAnimationFrame(() => raiz.classList.add('visor3d--abierto'));
-      titulo.textContent = modelo3d.titulo ?? nombreElemento;
-      const d = modelo3d.dimensiones;
-      medidas.textContent = d ? `${d.ancho} × ${d.alto} × ${d.fondo} m` : '';
       pista.textContent = esTactil()
         ? 'Arrastra para girar · Pellizca para ampliar'
         : 'Arrastra para girar · Rueda para ampliar';
       pista.classList.remove('visor3d__pista--oculta');
-      cargaTexto.textContent = 'Cargando modelo…';
-      estado('cargando');
+      dibujarSelector(modelos, modelo.id);
       btnVolver.focus({ preventScroll: true });
-
-      try {
-        await iniciarMotor();
-      } catch (e) {
-        console.error('[visor3d] No se pudo iniciar Three.js', e);
-        return estado('error', 'No fue posible iniciar el visor 3D. Revisa tu conexión a internet o prueba con otro navegador.');
-      }
-      if (miSolicitud !== solicitud) return;
-
-      const { escena, renderer, controles } = motor;
-      motor.ajustarTamano();
-
-      let grupo;
-      try {
-        grupo = await cargarModelo(modelo3d.src, (p) => {
-          cargaTexto.textContent = `Cargando modelo… ${Math.round(p * 100)} %`;
-        });
-      } catch (e) {
-        console.error('[visor3d] No se pudo cargar el modelo', modelo3d.src, e);
-        return estado('error', 'No fue posible cargar el modelo 3D.');
-      }
-      if (miSolicitud !== solicitud) return;
-
-      if (modeloActual) escena.remove(modeloActual.objeto);
-      escena.add(grupo);
-      const encuadre = calcularEncuadre(grupo);
-      modeloActual = { src: modelo3d.src, objeto: grupo, encuadre };
-      prepararEscena(encuadre);
-
-      // Entrada: la cámara se acerca desde más lejos y gira lentamente
-      const inicio = encuadre.objetivo.clone().add(
-        encuadre.posicion.clone().sub(encuadre.objetivo).multiplyScalar(1.6).applyAxisAngle(new motor.THREE.Vector3(0, 1, 0), -0.6)
-      );
-      motor.camara.position.copy(sinMovimiento() ? encuadre.posicion : inicio);
-      controles.autoRotate = !sinMovimiento();
-      encuadrar(encuadre, true);
-
-      renderer.setAnimationLoop(motor.bucle);
-      estado('listo');
+      return mostrarModelo(modelo);
     },
 
-    /** Cierra el visor y detiene el dibujo (el modelo queda en memoria). */
+    /** Cierra el visor y detiene el dibujo (los modelos quedan en memoria). */
     cerrar() {
       if (!abierto) return;
       abierto = false;
@@ -303,5 +336,17 @@ export function crearVisor3D({ bus, raiz, lienzo, titulo, medidas, carga, cargaT
     },
 
     estaAbierto: () => abierto,
+
+    /** Estado para pruebas automáticas: posición de la cámara y distancia. */
+    diagnostico() {
+      if (!motor || !modeloActual) return null;
+      const { camara, controles } = motor;
+      return {
+        modelo: modeloActual.id,
+        distancia: camara.position.distanceTo(controles.target),
+        azimut: controles.getAzimuthalAngle(),
+        polar: controles.getPolarAngle(),
+      };
+    },
   };
 }
