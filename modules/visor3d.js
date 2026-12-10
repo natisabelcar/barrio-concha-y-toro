@@ -7,6 +7,12 @@
  * Doble toque (o doble clic) sobre el modelo acerca la vista a ese detalle.
  * Los modelos están comprimidos con Meshopt (ver models/README.md).
  *
+ * Indicadores de materialidad: si el modelo trae `materialidad` (en
+ * data/elementos.js), se dibujan puntos numerados anclados a nodos vacíos
+ * del .glb (hs_…). Siguen el giro y el zoom, se atenúan cuando quedan
+ * detrás del modelo y, al tocarlos, abren una tarjeta con nombre,
+ * materialidad, descripción, función y la fuente del dato.
+ *
  * Three.js se descarga SOLO la primera vez que se abre el visor
  * (importación dinámica). La experiencia 2.5D no depende de él.
  * Three.js se sirve desde el propio sitio (vendor/three, versión fijada
@@ -38,8 +44,161 @@ export function crearVisor3D({ bus, raiz, lienzo, titulo, medidas, selector, car
   btnAcercar?.addEventListener('click', () => zoom(0.78));
   btnAlejar?.addEventListener('click', () => zoom(1 / 0.78));
   document.addEventListener('keydown', (e) => {
-    if (abierto && e.key === 'Escape') bus.dispatchEvent(new CustomEvent('visor3d:volver'));
+    if (!abierto || e.key !== 'Escape') return;
+    if (marcas.activa != null) return cerrarTarjeta(true);
+    bus.dispatchEvent(new CustomEvent('visor3d:volver'));
   });
+
+  // ---------- Indicadores de materialidad ----------
+  const capaMarcas = document.createElement('div');
+  capaMarcas.className = 'visor3d__marcas';
+  const btnMateriales = document.createElement('button');
+  btnMateriales.type = 'button';
+  btnMateriales.className = 'visor3d__alternar';
+  btnMateriales.hidden = true;
+  const tarjeta = document.createElement('section');
+  tarjeta.className = 'visor3d__tarjeta';
+  tarjeta.setAttribute('role', 'dialog');
+  tarjeta.setAttribute('aria-labelledby', 'visor3d-tarjeta-nombre');
+  tarjeta.hidden = true;
+  raiz.append(capaMarcas, btnMateriales, tarjeta);
+
+  const FUENTES = {
+    foto: { clase: 'foto', texto: '✓ Visible en fotografía' },
+    ficha: { clase: 'ficha', texto: 'Ficha técnica' },
+    pendiente: { clase: 'pendiente', texto: 'Pendiente de verificación' },
+  };
+  const marcas = { lista: [], visibles: true, activa: null, cuadro: 0 };
+
+  btnMateriales.addEventListener('click', () => {
+    marcas.visibles = !marcas.visibles;
+    if (!marcas.visibles) cerrarTarjeta(false);
+    pintarAlternar();
+  });
+
+  function pintarAlternar() {
+    btnMateriales.setAttribute('aria-pressed', String(marcas.visibles));
+    btnMateriales.innerHTML = `<i aria-hidden="true">${marcas.visibles ? '●' : '○'}</i> Materialidad · ${marcas.lista.length}`;
+    capaMarcas.hidden = !marcas.visibles;
+  }
+
+  function limpiarMarcas() {
+    cerrarTarjeta(false);
+    capaMarcas.replaceChildren();
+    marcas.lista = [];
+    btnMateriales.hidden = true;
+  }
+
+  function crearMarcas(modelo3d, grupo) {
+    limpiarMarcas();
+    const puntos = modelo3d.materialidad ?? [];
+    puntos.forEach((p, i) => {
+      const nodo = grupo.getObjectByName(p.ancla);
+      if (!nodo) return console.warn('[visor3d] Falta el ancla', p.ancla, 'en', modelo3d.src);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'visor3d__marca' + (p.fuentes?.includes('pendiente') ? ' visor3d__marca--pendiente' : '');
+      b.textContent = String(i + 1);
+      b.setAttribute('aria-label', `${i + 1}. ${p.nombre}`);
+      b.addEventListener('click', (e) => { e.stopPropagation(); abrirTarjeta(marcas.lista.findIndex((m) => m.boton === b)); });
+      capaMarcas.append(b);
+      marcas.lista.push({ punto: p, nodo, boton: b, pos: new motor.THREE.Vector3(), oculta: false });
+    });
+    btnMateriales.hidden = marcas.lista.length === 0;
+    pintarAlternar();
+  }
+
+  function abrirTarjeta(i) {
+    const m = marcas.lista[i];
+    if (!m) return;
+    marcas.activa = i;
+    marcas.lista.forEach((x, k) => x.boton.classList.toggle('visor3d__marca--activa', k === i));
+    const p = m.punto;
+    const pend = p.fuentes?.includes('pendiente');
+    tarjeta.innerHTML = `
+      <div class="visor3d__tarjeta-sup">
+        <span class="visor3d__tarjeta-num${pend ? ' visor3d__tarjeta-num--pendiente' : ''}">${i + 1}</span>
+        <span class="visor3d__tarjeta-ante">Componente ${i + 1} de ${marcas.lista.length}</span>
+        <button type="button" class="visor3d__tarjeta-cerrar" aria-label="Cerrar">×</button>
+      </div>
+      <h3 class="visor3d__tarjeta-nombre" id="visor3d-tarjeta-nombre"></h3>
+      <dl class="visor3d__tarjeta-datos">
+        <div><dt>Materialidad</dt><dd data-campo="materialidad"></dd></div>
+        <div><dt>Descripción</dt><dd data-campo="descripcion"></dd></div>
+        <div><dt>Función</dt><dd data-campo="funcion"></dd></div>
+      </dl>
+      <p class="visor3d__fuentes"></p>`;
+    tarjeta.querySelector('h3').textContent = p.nombre;
+    for (const campo of ['materialidad', 'descripcion', 'funcion']) tarjeta.querySelector(`[data-campo="${campo}"]`).textContent = p[campo] ?? '—';
+    const fuentes = tarjeta.querySelector('.visor3d__fuentes');
+    (p.fuentes ?? []).forEach((f) => {
+      const d = FUENTES[f];
+      if (!d) return;
+      const s = document.createElement('span');
+      s.className = `visor3d__fuente visor3d__fuente--${d.clase}`;
+      s.textContent = d.texto;
+      fuentes.append(s);
+    });
+    tarjeta.querySelector('.visor3d__tarjeta-cerrar').addEventListener('click', () => cerrarTarjeta(true));
+    tarjeta.hidden = false;
+    raiz.classList.add('visor3d--con-tarjeta');
+    aplicarDesplazamiento();
+    // Centrar el componente elegido
+    const { camara, controles } = motor;
+    controles.autoRotate = false;
+    gesto?.classList.add('visor3d__gesto--oculto');
+    const destino = m.nodo.getWorldPosition(new motor.THREE.Vector3());
+    const dir = camara.position.clone().sub(controles.target).normalize();
+    const d = Math.max(controles.minDistance * 1.2, modeloActual.encuadre.distancia * 0.68);
+    moverCamara(destino.clone().addScaledVector(dir, d), destino);
+  }
+
+  function cerrarTarjeta(devolverFoco) {
+    if (marcas.activa == null) return;
+    const anterior = marcas.lista[marcas.activa]?.boton;
+    marcas.activa = null;
+    marcas.lista.forEach((x) => x.boton.classList.remove('visor3d__marca--activa'));
+    tarjeta.hidden = true;
+    raiz.classList.remove('visor3d--con-tarjeta');
+    aplicarDesplazamiento();
+    if (devolverFoco) anterior?.focus({ preventScroll: true });
+  }
+
+  /** Con la tarjeta abierta, corre el centro de la vista para que el modelo no quede tapado. */
+  function aplicarDesplazamiento() {
+    if (!motor) return;
+    const { camara, renderer } = motor;
+    const { width: w, height: h } = renderer.domElement.getBoundingClientRect();
+    if (marcas.activa == null || !w || !h) camara.clearViewOffset();
+    else if (w >= 700) camara.setViewOffset(w, h, w * 0.16, 0, w, h);   // tarjeta a la derecha
+    else camara.setViewOffset(w, h, 0, h * 0.2, w, h);                 // tarjeta abajo
+    camara.updateProjectionMatrix();
+  }
+
+  /** Cada cuadro: proyecta las anclas a la pantalla y atenúa las ocultas. */
+  function actualizarMarcas() {
+    if (!marcas.lista.length || !marcas.visibles) return;
+    const { THREE, camara, renderer } = motor;
+    const r = renderer.domElement.getBoundingClientRect();
+    const revisar = (marcas.cuadro++ % 6) === 0;
+    const rayo = revisar ? new THREE.Raycaster() : null;
+    for (const m of marcas.lista) {
+      m.nodo.getWorldPosition(m.pos);
+      const p = m.pos.clone().project(camara);
+      const fuera = p.z > 1 || Math.abs(p.x) > 1.05 || Math.abs(p.y) > 1.05;
+      m.boton.style.transform = `translate(${((p.x + 1) / 2) * r.width}px, ${((1 - p.y) / 2) * r.height}px)`;
+      if (revisar) {
+        const dir = m.pos.clone().sub(camara.position);
+        const dist = dir.length();
+        rayo.set(camara.position, dir.normalize());
+        rayo.far = dist;
+        const [impacto] = rayo.intersectObject(modeloActual.objeto, true);
+        m.oculta = !!impacto && impacto.distance < dist - Math.max(0.04, modeloActual.encuadre.radio * 0.04);
+      }
+      m.boton.classList.toggle('visor3d__marca--oculta', m.oculta);
+      m.boton.hidden = fuera;
+    }
+  }
 
   function estado(nuevo, mensaje) {
     raiz.dataset.estado = nuevo; // cargando | listo | error
@@ -138,6 +297,7 @@ export function crearVisor3D({ bus, raiz, lienzo, titulo, medidas, selector, car
       if (animacionCamara) animacionCamara(dt);
       controles.update(dt);
       renderer.render(escena, camara);
+      actualizarMarcas();
     }
 
     function ajustarTamano() {
@@ -146,6 +306,7 @@ export function crearVisor3D({ bus, raiz, lienzo, titulo, medidas, selector, car
       renderer.setSize(width, height, false);
       camara.aspect = width / height;
       camara.updateProjectionMatrix();
+      aplicarDesplazamiento();
     }
     new ResizeObserver(() => {
       ajustarTamano();
@@ -322,6 +483,7 @@ export function crearVisor3D({ bus, raiz, lienzo, titulo, medidas, selector, car
     medidas.textContent = d ? `${d.ancho} × ${d.alto} × ${d.fondo} m` : '';
     cargaTexto.textContent = 'Cargando modelo…';
     estado('cargando');
+    if (motor) limpiarMarcas();
 
     try {
       await iniciarMotor();
@@ -350,6 +512,8 @@ export function crearVisor3D({ bus, raiz, lienzo, titulo, medidas, selector, car
     const encuadre = calcularEncuadre(grupo);
     modeloActual = { id: modelo3d.id, src: modelo3d.src, objeto: grupo, encuadre };
     prepararEscena(encuadre);
+    grupo.updateMatrixWorld(true);
+    crearMarcas(modelo3d, grupo);
 
     // Entrada: la cámara se acerca desde más lejos y gira lentamente
     const inicio = encuadre.objetivo.clone().add(
@@ -391,6 +555,7 @@ export function crearVisor3D({ bus, raiz, lienzo, titulo, medidas, selector, car
       if (!abierto) return;
       abierto = false;
       solicitud++;
+      if (motor) limpiarMarcas();
       motor?.renderer.setAnimationLoop(null);
       raiz.classList.remove('visor3d--abierto');
       const alTerminar = () => { if (!abierto) raiz.hidden = true; };
@@ -409,6 +574,8 @@ export function crearVisor3D({ bus, raiz, lienzo, titulo, medidas, selector, car
         distancia: camara.position.distanceTo(controles.target),
         azimut: controles.getAzimuthalAngle(),
         polar: controles.getPolarAngle(),
+        marcas: marcas.lista.map((m) => ({ ancla: m.punto.ancla, oculta: m.oculta, visible: !m.boton.hidden && marcas.visibles })),
+        tarjeta: marcas.activa,
       };
     },
   };

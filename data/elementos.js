@@ -155,6 +155,160 @@ export const recorrido = {
 
 const T = 'images/paradas/teatro-carrera';
 
+/**
+ * MATERIALIDAD (indicadores del visor 3D)
+ * Cada punto se ancla a un nodo vacío del .glb (`ancla`, nombres hs_…).
+ * `fuentes` indica de dónde sale el dato:
+ *   'foto'      → visible en las fotografías de la fachada (images/teatro carrera/)
+ *   'ficha'     → ficha técnica entregada por el equipo
+ *   'pendiente' → no se puede confirmar todavía: pendiente de verificación
+ * No se asignan materiales por suposición.
+ */
+const MAT_MENSULA = 'Hormigón armado y mortero de cemento moldeado (piedra artificial). Terminación pintada en gris verdoso.';
+const materialidadMensula = (tipo) => [
+  {
+    ancla: 'hs_1_abaco', nombre: 'Ábaco con rosetas', materialidad: MAT_MENSULA,
+    descripcion: 'Bloque superior con un panel rehundido y dos rosetas, al frente y en cada costado.',
+    funcion: 'Recibe la losa del balcón y reparte su peso sobre la ménsula.',
+    fuentes: ['foto', 'ficha'],
+  },
+  {
+    ancla: 'hs_2_anclaje', nombre: 'Anclaje metálico interno',
+    materialidad: 'Estructura interna de anclaje metálico, según la ficha técnica. No es visible: tipo y estado pendientes de verificación.',
+    descripcion: 'Armadura oculta dentro de la pieza que la une al muro de la fachada.',
+    funcion: 'Sujeta la ménsula al muro para que pueda sostener el vuelo del balcón.',
+    fuentes: ['ficha', 'pendiente'],
+  },
+  tipo === 'bufon'
+    ? {
+        ancla: 'hs_3_tocado', nombre: 'Gorro de bufón con cascabeles', materialidad: MAT_MENSULA,
+        descripcion: 'Gorro ajustado a la cabeza, rematado por tres esferas: una arriba y una a cada lado.',
+        funcion: 'Ornamental: identifica al personaje cómico.',
+        fuentes: ['foto', 'ficha'],
+      }
+    : {
+        ancla: 'hs_3_tocado', nombre: 'Cabello listado', materialidad: MAT_MENSULA,
+        descripcion: 'Cabello con raya al centro, en mechones que enmarcan el rostro y caen hasta el collar.',
+        funcion: 'Ornamental: enmarca el rostro del personaje.',
+        fuentes: ['foto', 'ficha'],
+      },
+  {
+    ancla: 'hs_4_mascaron',
+    nombre: tipo === 'bufon' ? 'Mascarón de bufón (Comedia)' : 'Mascarón de rostro femenino (Drama)',
+    materialidad: MAT_MENSULA,
+    descripcion:
+      (tipo === 'bufon' ? 'Rostro sonriente en alto relieve.' : 'Rostro sereno en alto relieve.') +
+      ' En este modelo la cara es una reconstrucción estilizada a partir de las fotografías.',
+    funcion: 'Ornamental y simbólica: alude al teatro y a sus géneros.',
+    fuentes: ['foto', 'ficha'],
+  },
+  tipo === 'bufon'
+    ? {
+        ancla: 'hs_5_collar', nombre: 'Gola plisada', materialidad: MAT_MENSULA,
+        descripcion: 'Cuello ancho de pliegues radiales bajo el mentón, propio del traje de bufón.',
+        funcion: 'Ornamental: separa la cabeza del cuerpo escamado.',
+        fuentes: ['foto', 'ficha'],
+      }
+    : {
+        ancla: 'hs_5_collar', nombre: 'Collar de perlas y puntas', materialidad: MAT_MENSULA,
+        descripcion: 'Collar de perlas con puntas que cuelgan hacia abajo, cada una rematada en un cascabel.',
+        funcion: 'Ornamental: separa la cabeza del cuerpo escamado.',
+        fuentes: ['foto', 'ficha'],
+      },
+  {
+    ancla: 'hs_6_escamas', nombre: 'Cuerpo escamado', materialidad: MAT_MENSULA,
+    descripcion: 'Frente de la consola cubierto de escamas superpuestas, en filas alternadas.',
+    funcion: 'Ornamental; el cuerpo trabaja como voladizo que lleva la carga hacia el muro.',
+    fuentes: ['foto', 'ficha'],
+  },
+  {
+    ancla: 'hs_7_voluta', nombre: 'Perfil en S con voluta lateral', materialidad: MAT_MENSULA,
+    descripcion: 'Perfil curvo en S con una banda de borde y una espiral en relieve en cada costado.',
+    funcion: 'Da forma a la consola: su curva acompaña el paso de la carga hacia el muro.',
+    fuentes: ['foto', 'ficha'],
+  },
+  {
+    ancla: 'hs_8_rodillo', nombre: 'Palmeta y rodillo con gallones', materialidad: MAT_MENSULA,
+    descripcion: 'Rodillo horizontal acanalado con espirales en los extremos y una palmeta en abanico encima.',
+    funcion: 'Remata la curva inferior de la ménsula.',
+    fuentes: ['foto', 'ficha'],
+  },
+  {
+    ancla: 'hs_9_pinjante', nombre: 'Pinjante escalonado', materialidad: MAT_MENSULA,
+    descripcion: 'Dado moldurado y volúmenes escalonados que se angostan hacia abajo, con un botón al frente.',
+    funcion: 'Remate colgante que cierra la pieza por debajo.',
+    fuentes: ['foto', 'ficha'],
+  },
+];
+const materialidadConjunto = [
+  {
+    ancla: 'hs_1_mascaron_comedia', nombre: 'Ménsula de la Comedia', materialidad: MAT_MENSULA,
+    descripcion: 'Ménsula con mascarón de bufón, a la izquierda del par.',
+    funcion: 'Sostiene, junto a su pareja, la losa del balcón sobre el acceso.',
+    fuentes: ['foto', 'ficha'],
+  },
+  {
+    ancla: 'hs_2_mascaron_drama', nombre: 'Ménsula del Drama', materialidad: MAT_MENSULA,
+    descripcion: 'Ménsula con mascarón de rostro femenino, a la derecha del par.',
+    funcion: 'Sostiene, junto a su pareja, la losa del balcón sobre el acceso.',
+    fuentes: ['foto', 'ficha'],
+  },
+  {
+    ancla: 'hs_3_acanto', nombre: 'Panel de hoja de acanto',
+    materialidad: 'Terminación pintada en gris verdoso, como las ménsulas. Material de la pieza: pendiente de verificación.',
+    descripcion: 'Hoja de acanto colgante entre ambas ménsulas, que termina en una espiral.',
+    funcion: 'Ornamental: une visualmente el par de ménsulas.',
+    fuentes: ['foto', 'pendiente'],
+  },
+  {
+    ancla: 'hs_4_abaco', nombre: 'Ábacos', materialidad: MAT_MENSULA,
+    descripcion: 'Cada ménsula tiene su propio ábaco con rosetas; ambos reciben la misma losa.',
+    funcion: 'Reparten el peso del balcón sobre el par.',
+    fuentes: ['foto', 'ficha'],
+  },
+  {
+    ancla: 'hs_5_pinjante', nombre: 'Medidas del conjunto',
+    materialidad: MAT_MENSULA,
+    descripcion: 'Alto aproximado de 1,60 a 1,80 m, ancho conjunto de 1,10 a 1,25 m y vuelo de 0,45 a 0,55 m (ficha técnica). El modelo mide 1,72 × 1,24 × 0,54 m.',
+    funcion: 'Referencia de escala del par de ménsulas.',
+    fuentes: ['ficha'],
+  },
+];
+const MAT_BALAUSTRADA = 'Tono crema visible en la fotografía. Material: pendiente de verificación.';
+const materialidadBalcon = [
+  {
+    ancla: 'hs_1_losa', nombre: 'Losa del balcón',
+    materialidad: 'Terminación pintada en gris verdoso, igual que la planta baja (fotografía). Material estructural: pendiente de verificación.',
+    descripcion: 'Losa corrida en voladizo, con moldura en el canto, sobre el acceso del teatro.',
+    funcion: 'Piso del balcón; se apoya en los pares de ménsulas con mascarones.',
+    fuentes: ['foto', 'pendiente'],
+  },
+  {
+    ancla: 'hs_2_balaustre', nombre: 'Balaustres torneados', materialidad: MAT_BALAUSTRADA,
+    descripcion: 'Balaustres de perfil torneado con un bulbo en la parte baja, en tramos de 6 y 10 piezas.',
+    funcion: 'Forman la baranda: protegen sin cerrar la vista.',
+    fuentes: ['foto', 'pendiente'],
+  },
+  {
+    ancla: 'hs_3_pilar', nombre: 'Pilares macizos', materialidad: MAT_BALAUSTRADA,
+    descripcion: 'Pilares lisos con un panel rehundido que separan los tramos de balaustres.',
+    funcion: 'Dan rigidez a la baranda y marcan el ritmo de la fachada.',
+    fuentes: ['foto', 'pendiente'],
+  },
+  {
+    ancla: 'hs_4_pasamanos', nombre: 'Pasamanos', materialidad: MAT_BALAUSTRADA,
+    descripcion: 'Barandal superior continuo, con una pequeña cornisa.',
+    funcion: 'Une los balaustres y sirve de apoyo para las manos.',
+    fuentes: ['foto', 'pendiente'],
+  },
+  {
+    ancla: 'hs_5_zocalo', nombre: 'Zócalo', materialidad: MAT_BALAUSTRADA,
+    descripcion: 'Base corrida sobre la que se apoyan los balaustres.',
+    funcion: 'Separa la baranda del piso y reparte su peso sobre la losa.',
+    fuentes: ['foto', 'pendiente'],
+  },
+];
+
 export const paradas = [
   {
     id: 'teatro-carrera',
@@ -221,15 +375,25 @@ export const paradas = [
             id: 'comedia',
             etiqueta: 'Comedia',
             titulo: 'Ménsula con mascarón bufón',
-            src: 'models/Mensula_mascaron_bufon_1.glb',
-            dimensiones: { ancho: 0.41, alto: 1.32, fondo: 0.44 },
+            src: 'models/v2/Mensula_bufon_v2.glb',
+            dimensiones: { ancho: 0.56, alto: 1.72, fondo: 0.54 },
+            materialidad: materialidadMensula('bufon'),
           },
           {
             id: 'drama',
             etiqueta: 'Drama',
             titulo: 'Ménsula con mascarón de rostro femenino',
-            src: 'models/Mensula_mascaron_rostro_femenino_1.glb',
-            dimensiones: { ancho: 0.41, alto: 1.32, fondo: 0.44 },
+            src: 'models/v2/Mensula_femenino_v2.glb',
+            dimensiones: { ancho: 0.56, alto: 1.72, fondo: 0.51 },
+            materialidad: materialidadMensula('femenino'),
+          },
+          {
+            id: 'conjunto',
+            etiqueta: 'Conjunto',
+            titulo: 'Par de ménsulas con hoja de acanto',
+            src: 'models/v2/Mensulas_conjunto_v2.glb',
+            dimensiones: { ancho: 1.24, alto: 1.72, fondo: 0.54 },
+            materialidad: materialidadConjunto,
           },
         ],
         provisional: false,
@@ -260,9 +424,10 @@ export const paradas = [
           {
             id: 'balcon',
             etiqueta: 'Balcón',
-            titulo: 'Balcón con puerta-ventana',
-            src: 'models/Balcon_puerta_ventana.glb',
-            dimensiones: { ancho: 4.28, alto: 4.06, fondo: 1.36 },
+            titulo: 'Balcón corrido con balaustrada',
+            src: 'models/v2/Balcon_corrido_v2.glb',
+            dimensiones: { ancho: 5.69, alto: 2.29, fondo: 1.07 },
+            materialidad: materialidadBalcon,
           },
         ],
         provisional: true,

@@ -35,3 +35,27 @@ Se comprobó renderizando original y comprimido con la misma cámara (vista comp
    ```
 
 3. Registrar el modelo en la misión correspondiente de `data/elementos.js` (`modelos: [...]`).
+
+## Versión 2 (`models/v2/`) — reconstrucción a partir de fotografías
+
+Modelos rehechos con las fotografías reales del Teatro Carrera (`images/teatro carrera/`) y la ficha técnica. **No reemplazan ni borran** a los anteriores: los modelos de `models/` y `models/originales/` quedan como respaldo.
+
+| Modelo | Qué es | Medidas (an × al × fo) | Peso |
+|---|---|---|---|
+| `Mensula_bufon_v2.glb` | Ménsula con mascarón bufón (Comedia) | 0,56 × 1,72 × 0,54 m | 0,45 MB |
+| `Mensula_femenino_v2.glb` | Ménsula con rostro femenino (Drama) | 0,56 × 1,72 × 0,51 m | 0,58 MB |
+| `Mensulas_conjunto_v2.glb` | Par de ménsulas con panel de hoja de acanto | 1,24 × 1,72 × 0,54 m | 1,07 MB |
+| `Balcon_corrido_v2.glb` | Balcón corrido con balaustrada (incluye un muro de contexto) | 5,69 × 2,29 × 1,07 m | 0,12 MB |
+
+- Origen centrado, escala real en metros, material PBR embebido (pintura satinada gris verdosa, rugosidad 0,45; balaustrada crema) y oclusión ambiental horneada por vértice.
+- Las caras de los mascarones reutilizan la geometría del modelo anterior, con más relieve: siguen siendo **estilizadas**. Para una copia fiel se recomienda fotogrametría (por ejemplo, Polycam o RealityScan).
+- Cada `.glb` trae nodos vacíos `hs_…` que sirven de anclaje a los **indicadores de materialidad** del visor; sus textos y fuentes están en `data/elementos.js`.
+- Se generan con Blender (módulo `bpy`) mediante los scripts de `herramientas/modelos/`:
+
+  ```bash
+  pip install bpy
+  python3 herramientas/modelos/mensula.py -- bufon salida.glb      # bufon | femenino | conjunto
+  python3 herramientas/modelos/balcon.py -- salida.glb
+  ```
+
+  y luego se comprimen con el mismo comando Meshopt de arriba.

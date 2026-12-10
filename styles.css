@@ -1584,6 +1584,112 @@ body[data-vista="portada"] .aviso-flotante { top: calc(16px + var(--seguro-arrib
 .visor3d[data-estado="error"] .visor3d__gesto,
 .visor3d[data-estado="error"] .visor3d__zoom { display: none; }
 
+/* Indicadores de materialidad (anclados al modelo) */
+.visor3d__marcas { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.visor3d__marca {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 44px;               /* área táctil */
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 700 13px/1 var(--f-sans);
+  color: var(--dorado-texto);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: opacity .25s;
+  will-change: transform;
+}
+.visor3d__marca::before {   /* círculo visible de 30 px */
+  content: '';
+  position: absolute;
+  inset: 7px;
+  z-index: -1;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .94);
+  border: 1.5px solid var(--dorado-borde);
+  box-shadow: 0 3px 10px -4px rgba(0, 0, 0, .45), 0 0 0 4px rgba(255, 255, 255, .5);
+  transition: transform .2s, background .2s;
+}
+.visor3d__marca:hover::before { transform: scale(1.08); }
+.visor3d__marca:focus-visible { outline: none; }
+.visor3d__marca:focus-visible::before { box-shadow: 0 0 0 3px var(--turquesa); }
+.visor3d__marca--pendiente { color: #6f6a60; }
+.visor3d__marca--pendiente::before { background: rgba(255, 255, 255, .78); border: 1.5px dashed #9c9ca2; }
+.visor3d__marca--activa { color: #2f3010; }
+.visor3d__marca--activa::before { background: var(--verde); border-color: #fff; transform: scale(1.14); box-shadow: 0 0 0 4px rgba(195, 200, 116, .45), 0 4px 12px -4px rgba(0, 0, 0, .5); }
+.visor3d__marca--oculta { opacity: .32; }
+.visor3d__marca--activa.visor3d__marca--oculta { opacity: .75; }
+
+.visor3d__alternar {
+  position: absolute;
+  left: 16px;
+  top: calc(104px + var(--seguro-arriba));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px 7px 9px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--verde);
+  color: #2f3010;
+  font: 600 13px var(--f-sans);
+  box-shadow: 0 6px 16px -10px rgba(0, 0, 0, .4);
+  cursor: pointer;
+}
+.visor3d__alternar[aria-pressed="false"] { background: rgba(255, 255, 255, .92); color: var(--gris-texto); }
+.visor3d__alternar i { width: 18px; height: 18px; border-radius: 50%; background: #fff; display: grid; place-items: center; font: 700 9px var(--f-sans); font-style: normal; }
+
+.visor3d__tarjeta {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(10px + var(--seguro-abajo));
+  /* Sin desplazamiento interno: un contenedor con scroll sobre el lienzo WebGL
+     impedía que algunos navegadores dibujaran el modelo. La tarjeta es compacta. */
+  padding: 12px 14px 13px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 18px 40px -18px rgba(60, 45, 20, .55);
+  animation: tarjeta-entra .3s var(--curva-suave);
+}
+@keyframes tarjeta-entra { from { opacity: 0; transform: translateY(16px); } }
+.visor3d__tarjeta-sup { display: flex; align-items: center; gap: 10px; }
+.visor3d__tarjeta-num { width: 26px; height: 26px; border-radius: 50%; background: var(--verde); color: #2f3010; display: grid; place-items: center; font: 700 12px var(--f-sans); }
+.visor3d__tarjeta-num--pendiente { background: #fff; border: 1.5px dashed #9c9ca2; color: #6f6a60; }
+.visor3d__tarjeta-ante { font: 600 11px var(--f-sans); letter-spacing: .06em; text-transform: uppercase; color: #6f6a60; }
+.visor3d__tarjeta-cerrar { margin-left: auto; width: 34px; height: 34px; border: 0; border-radius: 50%; background: #f3efe6; font-size: 20px; line-height: 1; color: #333; cursor: pointer; }
+.visor3d__tarjeta-nombre { margin: 4px 0 8px; font: 600 20px/1.1 var(--f-serif); }
+.visor3d__tarjeta-datos { margin: 0; display: grid; gap: 5px; padding: 9px 12px; border: 1.5px solid var(--dorado-borde); border-radius: 14px; }
+.visor3d__tarjeta-datos dt { font: 600 10px var(--f-sans); letter-spacing: .06em; text-transform: uppercase; color: #8a7c5e; }
+.visor3d__tarjeta-datos dd { margin: 1px 0 0; font: 400 12.5px/1.32 var(--f-sans); color: #1d1d1d; }
+.visor3d__fuentes { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.visor3d__fuente { font: 600 11px/1 var(--f-sans); padding: 6px 9px; border-radius: 999px; }
+.visor3d__fuente--foto { background: #eef0d4; color: #4b4d1c; }
+.visor3d__fuente--ficha { background: #fbf1d9; color: var(--dorado-texto); }
+.visor3d__fuente--pendiente { background: #f1f0ee; color: #6f6a60; border: 1px dashed #9c9ca2; }
+/* En celular la tarjeta ocupa la parte baja: se esconden selector, pista y zoom */
+.visor3d--con-tarjeta .visor3d__selector,
+.visor3d--con-tarjeta .visor3d__pie,
+.visor3d--con-tarjeta .visor3d__gesto { visibility: hidden; }
+.visor3d[data-estado="cargando"] .visor3d__alternar,
+.visor3d[data-estado="error"] .visor3d__alternar,
+.visor3d[data-estado="cargando"] .visor3d__marcas { display: none; }
+@media (max-width: 699px) {
+  .visor3d--con-tarjeta .visor3d__zoom { visibility: hidden; }  /* se sigue pudiendo pellizcar */
+}
+@media (min-width: 700px) {
+  .visor3d__alternar { left: 32px; top: 128px; }
+  .visor3d__tarjeta { left: auto; right: 100px; top: 120px; bottom: auto; width: 340px; padding: 14px 16px 16px; }
+  .visor3d__tarjeta-nombre { font-size: 21px; }
+  .visor3d__tarjeta-datos dd { font-size: 13px; }
+  .visor3d--con-tarjeta .visor3d__selector,
+  .visor3d--con-tarjeta .visor3d__pie { visibility: visible; }
+}
+
 /* ---------- Reiniciar experiencia ---------- */
 /* Botón secundario, distinto de "Ver de nuevo" (que solo repasa lo descubierto) */
 .boton--reiniciar {
