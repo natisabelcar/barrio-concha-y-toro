@@ -116,8 +116,8 @@ def espiral(nombre, centro, plano, r0, r1, vueltas, grosor, sentido=1):
 # ---------------- PERFIL DE LA CONSOLA ----------------
 # Frente del cuerpo (y negativo) en función de la altura z. Curva en S: arriba proyecta,
 # baja retrocediendo y en la base vuelve a salir hacia el rodillo.
-PERFIL = [(0.43, -0.22), (0.50, -0.215), (0.58, -0.195), (0.68, -0.175), (0.80, -0.18), (0.92, -0.21),
-          (1.04, -0.26), (1.16, -0.31), (1.28, -0.35), (1.40, -0.375), (1.48, -0.38), (1.55, -0.37)]
+PERFIL = [(0.43, -0.27), (0.50, -0.25), (0.58, -0.20), (0.66, -0.155), (0.74, -0.13), (0.84, -0.14),
+          (0.95, -0.19), (1.08, -0.26), (1.22, -0.33), (1.35, -0.38), (1.45, -0.40), (1.55, -0.40)]
 
 def yfrente(z):
     for (z0, y0), (z1, y1) in zip(PERFIL, PERFIL[1:]):
@@ -204,17 +204,23 @@ def mensula(dx, cara):
         L = 0.13 if i in (2, 3, 4) else 0.10
         o = esfera('hoja', (0, 0, 0), 1, esc=(0.022, 0.014, L / 2), seg=14)
         o.rotation_euler = (math.radians(12), a, 0)
-        o.location = (math.sin(a) * L * 0.45, -0.235 + 0.0, 0.575 + math.cos(a) * L * 0.45)
+        o.location = (math.sin(a) * L * 0.45, yfrente(0.60) - 0.012, 0.575 + math.cos(a) * L * 0.45)
         pr.append(o)
-    pr.append(esfera('nudo', (0, -0.245, 0.575), 0.026))
+    pr.append(esfera('nudo', (0, yfrente(0.575) - 0.02, 0.575), 0.026))
     partes['Palmeta_rodillo'] = unir('Palmeta_rodillo', pr)
 
     # 4. Pinjante escalonado (dado + tres volúmenes + botón)
     pj = [caja('dado', -W / 2 + 0.005, W / 2 - 0.005, -0.30, 0.0, 0.30, 0.43, 0.012),
           caja('moldura', -W / 2 - 0.01, W / 2 + 0.01, -0.315, 0.0, 0.39, 0.415, 0.006)]
-    for r, z0, z1 in [(0.215, 0.235, 0.30), (0.18, 0.15, 0.235), (0.13, 0.07, 0.15), (0.07, 0.03, 0.07)]:
-        pj.append(medio(cilindro('paso', (0, 0, (z0 + z1) / 2), r, z1 - z0, seg=64)))
-    pj.append(esfera('boton_pinjante', (0, -0.205, 0.19), 0.042))
+    # media rueda frontal (eje hacia el frente) con anillos escalonados y botón central
+    for r, y1 in [(0.205, -0.22), (0.16, -0.255), (0.105, -0.285), (0.06, -0.30)]:
+        c = cilindro('anillo', (0, y1 / 2, 0.30), r, -y1, eje='Y', seg=72)
+        bm = bmesh.new(); bm.from_mesh(c.data)
+        res = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0.30), plane_no=(0, 0, 1), clear_outer=True)
+        bmesh.ops.contextual_create(bm, geom=[e for e in res['geom_cut'] if isinstance(e, bmesh.types.BMEdge)])
+        bm.to_mesh(c.data); bm.free()
+        pj.append(c)
+    pj.append(esfera('boton_pinjante', (0, -0.30, 0.255), 0.045))
     pinj = unir('Pinjante_escalonado', pj)
     partes['Pinjante_escalonado'] = pinj
 
@@ -229,15 +235,15 @@ def mensula(dx, cara):
     activar(cab); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     cab.parent = None
     # cara anterior: y -0.258..0.015, z 0.845..1.193 -> más profunda y adelantada
-    S = 1.34
+    S = 1.34 if cara != 'bufon' else 1.22
     me = cab.data
     for v in me.vertices:
         p = v.co
-        p.x *= S; p.z = (p.z - 1.02) * S + 1.28; p.y = (p.y - 0.015) * S - 0.17
+        p.x *= S; p.z = (p.z - 1.02) * S + 1.28; p.y = (p.y - 0.015) * S * (1.15 if cara == 'bufon' else 1.0) - 0.17
     cab.data.materials.clear()
     # quitar el cuello del modelo anterior (queda bajo el collar)
     bm = bmesh.new(); bm.from_mesh(cab.data)
-    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 1.28 - (0.165 if cara == 'bufon' else 0.135)), plane_no=(0, 0, -1), clear_outer=True)
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 1.28 - (0.14 if cara == 'bufon' else 0.135)), plane_no=(0, 0, -1), clear_outer=True)
     bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.to_mesh(cab.data); bm.free()
@@ -247,11 +253,11 @@ def mensula(dx, cara):
     toc, col = [], []
     if cara == 'bufon':
         # gorro ajustado con tres esferas dentro del ancho
-        g = esfera('gorro', (0, -0.38, zc + 0.12), 0.175, esc=(1.02, 0.75, 0.62), seg=32); toc.append(medio(g) if False else g)
-        for x, z, yy in [(-0.17, zc + 0.10, -0.42), (0.17, zc + 0.10, -0.42), (0, zc + 0.235, -0.45)]:
+        g = esfera('gorro', (0, -0.40, zc + 0.105), 0.15, esc=(1.02, 0.78, 0.62), seg=32); toc.append(medio(g) if False else g)
+        for x, z, yy in [(-0.15, zc + 0.085, -0.44), (0.15, zc + 0.085, -0.44), (0, zc + 0.205, -0.46)]:
             toc.append(esfera('cascabel', (x, yy, z), 0.036, seg=20))
         # gola plisada: toro achatado con pliegues radiales, solo mitad frontal
-        bm = bmesh.new(); nu, nv = 120, 16; R, r0 = 0.15, 0.058
+        bm = bmesh.new(); nu, nv = 120, 16; R, r0 = 0.135, 0.055
         filas = []
         for i in range(nu + 1):
             a = math.pi * 0.98 + math.pi * 1.04 * i / nu
@@ -271,7 +277,7 @@ def mensula(dx, cara):
         bmesh.ops.contextual_create(bm, geom=[e for e in bm.edges if e.is_boundary and all(v in filas[0] for v in e.verts)])
         bmesh.ops.contextual_create(bm, geom=[e for e in bm.edges if e.is_boundary and all(v in filas[-1] for v in e.verts)])
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-        bmesh.ops.translate(bm, vec=(0, -0.31, zc - 0.20), verts=bm.verts)
+        bmesh.ops.translate(bm, vec=(0, -0.33, zc - 0.17), verts=bm.verts)
         col.append(obj_de_bm('gola', bm))
     else:
         # cabello listado que cae a ambos lados de la cara hasta el collar
@@ -377,14 +383,14 @@ for o in todos:
 if TIPO in ('bufon', 'femenino'):
     hs = {'hs_1_abaco': (0.0, -0.41, 1.635), 'hs_2_anclaje': (W / 2, -0.05, 1.0),
           'hs_3_tocado': (0.13, -0.42, 1.44 if TIPO == 'bufon' else 1.40), 'hs_4_mascaron': (0.0, -0.50, 1.30),
-          'hs_5_collar': (0.10, -0.43, 1.16), 'hs_6_escamas': (0.0, -0.235, 0.88),
+          'hs_5_collar': (0.10, -0.43, 1.16), 'hs_6_escamas': (0.0, -0.185, 0.88),
           'hs_7_voluta': (W / 2 + 0.02, -0.17, 1.20), 'hs_8_rodillo': (0.0, -0.335, 0.52),
-          'hs_9_pinjante': (0.0, -0.25, 0.19)}
+          'hs_9_pinjante': (0.0, -0.31, 0.21)}
     for k, p in hs.items():
         e = hotspot(k, Vector(p) - c)
 else:
     hs = {'hs_1_mascaron_comedia': (-0.34, -0.50, 1.30), 'hs_2_mascaron_drama': (0.34, -0.50, 1.30),
-          'hs_3_acanto': (0.0, -0.17, 1.10), 'hs_4_abaco': (-0.34, -0.41, 1.635), 'hs_5_pinjante': (0.34, -0.25, 0.19)}
+          'hs_3_acanto': (0.0, -0.17, 1.10), 'hs_4_abaco': (-0.34, -0.41, 1.635), 'hs_5_pinjante': (0.34, -0.31, 0.21)}
     for k, p in hs.items():
         hotspot(k, Vector(p) - c)
 

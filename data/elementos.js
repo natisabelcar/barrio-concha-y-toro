@@ -235,7 +235,7 @@ const materialidadMensula = (tipo) => [
   },
   {
     ancla: 'hs_9_pinjante', nombre: 'Pinjante escalonado', materialidad: MAT_MENSULA,
-    descripcion: 'Dado moldurado y volúmenes escalonados que se angostan hacia abajo, con un botón al frente.',
+    descripcion: 'Dado moldurado y, debajo, una media rueda de anillos escalonados con un botón al centro.',
     funcion: 'Remate colgante que cierra la pieza por debajo.',
     fuentes: ['foto', 'ficha'],
   },
@@ -269,7 +269,7 @@ const materialidadConjunto = [
   {
     ancla: 'hs_5_pinjante', nombre: 'Medidas del conjunto',
     materialidad: MAT_MENSULA,
-    descripcion: 'Alto aproximado de 1,60 a 1,80 m, ancho conjunto de 1,10 a 1,25 m y vuelo de 0,45 a 0,55 m (ficha técnica). El modelo mide 1,72 × 1,24 × 0,54 m.',
+    descripcion: 'Alto aproximado de 1,60 a 1,80 m, ancho conjunto de 1,10 a 1,25 m y vuelo de 0,45 a 0,55 m (ficha técnica). El modelo mide 1,66 m de alto, 1,24 m de ancho y 0,55 m de vuelo.',
     funcion: 'Referencia de escala del par de ménsulas.',
     fuentes: ['ficha'],
   },
@@ -285,7 +285,7 @@ const materialidadBalcon = [
   },
   {
     ancla: 'hs_2_balaustre', nombre: 'Balaustres torneados', materialidad: MAT_BALAUSTRADA,
-    descripcion: 'Balaustres de perfil torneado con un bulbo en la parte baja, en tramos de 6 y 10 piezas.',
+    descripcion: 'Balaustres de perfil torneado con un bulbo en la parte baja, en tramos de 8 y 12 piezas.',
     funcion: 'Forman la baranda: protegen sin cerrar la vista.',
     fuentes: ['foto', 'pendiente'],
   },
@@ -376,7 +376,7 @@ export const paradas = [
             etiqueta: 'Comedia',
             titulo: 'Ménsula con mascarón bufón',
             src: 'models/v2/Mensula_bufon_v2.glb',
-            dimensiones: { ancho: 0.56, alto: 1.72, fondo: 0.54 },
+            dimensiones: { ancho: 0.56, alto: 1.66, fondo: 0.55 },
             materialidad: materialidadMensula('bufon'),
           },
           {
@@ -384,7 +384,7 @@ export const paradas = [
             etiqueta: 'Drama',
             titulo: 'Ménsula con mascarón de rostro femenino',
             src: 'models/v2/Mensula_femenino_v2.glb',
-            dimensiones: { ancho: 0.56, alto: 1.72, fondo: 0.51 },
+            dimensiones: { ancho: 0.56, alto: 1.66, fondo: 0.51 },
             materialidad: materialidadMensula('femenino'),
           },
           {
@@ -392,7 +392,7 @@ export const paradas = [
             etiqueta: 'Conjunto',
             titulo: 'Par de ménsulas con hoja de acanto',
             src: 'models/v2/Mensulas_conjunto_v2.glb',
-            dimensiones: { ancho: 1.24, alto: 1.72, fondo: 0.54 },
+            dimensiones: { ancho: 1.24, alto: 1.66, fondo: 0.55 },
             materialidad: materialidadConjunto,
           },
         ],
@@ -426,7 +426,7 @@ export const paradas = [
             etiqueta: 'Balcón',
             titulo: 'Balcón corrido con balaustrada',
             src: 'models/v2/Balcon_corrido_v2.glb',
-            dimensiones: { ancho: 5.69, alto: 2.29, fondo: 1.07 },
+            dimensiones: { ancho: 6.54, alto: 2.29, fondo: 1.07 },
             materialidad: materialidadBalcon,
           },
         ],

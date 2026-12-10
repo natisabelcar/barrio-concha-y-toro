@@ -65,10 +65,10 @@ def balaustre(x, y, z0):
     bmesh.ops.translate(bm, vec=(x, y, z0), verts=bm.verts)
     return obj_de_bm('balaustre', bm)
 
-# Medidas (m): losa con vuelo de 0,90; antepecho de 1,00; tramos 6 + 10 + 6 balaustres
-PASO, VUELO, Z_LOSA = 0.165, 0.90, 0.0
+# Medidas (m): losa con vuelo de 0,90; antepecho de 1,00; tramos 8 + 12 + 8 balaustres (según la foto frontal)
+PASO, VUELO, Z_LOSA = 0.15, 0.90, 0.0
 LOSA_E = 0.24
-tramos = [('pilar', 0.38), ('bal', 6), ('pilar', 0.52), ('bal', 10), ('pilar', 0.52), ('bal', 6), ('pilar', 0.38)]
+tramos = [('pilar', 0.42), ('bal', 8), ('pilar', 0.62), ('bal', 12), ('pilar', 0.62), ('bal', 8), ('pilar', 0.42)]
 largo = sum(v if t == 'pilar' else v * PASO for t, v in tramos)
 x = -largo / 2
 yb = -VUELO + 0.16   # eje de la balaustrada
@@ -98,7 +98,7 @@ oliva.append(caja(-largo / 2 - 0.06, largo / 2 + 0.06, -VUELO + 0.04, 0.0, Z_LOS
 # muro de fondo con vanos (contexto)
 muro = [caja(-largo / 2 - 0.1, largo / 2 + 0.1, 0.0, 0.12, Z_LOSA - 0.05, z_base + 2.0, 0)]
 vanos = []
-for cx in (-(largo / 2 - 0.38 - 3 * PASO), 0.0, (largo / 2 - 0.38 - 3 * PASO)):
+for cx in (-(largo / 2 - 0.42 - 4 * PASO), 0.0, (largo / 2 - 0.42 - 4 * PASO)):
     vanos.append(caja(cx - 0.55, cx + 0.55, -0.005, 0.02, z_base, z_base + 1.8, 0))
 
 objs = [unir('Balaustrada', crema, M_CREMA), unir('Losa_balcon', oliva, M_OLIVA),
@@ -123,7 +123,7 @@ c = (mn + mx) / 2
 print('DIM', [round(a, 3) for a in mx - mn])
 for o in objs: o.location -= c
 p0 = pilares[2]
-hs = {'hs_1_losa': (-1.2, -VUELO - 0.03, Z_LOSA + 0.12), 'hs_2_balaustre': (-largo / 2 + 0.38 + 2.5 * PASO, yb - 0.07, z_base + 0.40),
+hs = {'hs_1_losa': (-1.2, -VUELO - 0.03, Z_LOSA + 0.12), 'hs_2_balaustre': (-largo / 2 + 0.42 + 3.5 * PASO, yb - 0.07, z_base + 0.40),
       'hs_3_pilar': ((p0[0] + p0[1]) / 2, yb - 0.17, z_base + 0.45), 'hs_4_pasamanos': (0.6, yb - 0.2, z_base + 0.9),
       'hs_5_zocalo': (0.2, yb - 0.1, z_base + 0.06)}
 for k, p in hs.items():

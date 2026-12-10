@@ -42,10 +42,10 @@ Modelos rehechos con las fotografías reales del Teatro Carrera (`images/teatro 
 
 | Modelo | Qué es | Medidas (an × al × fo) | Peso |
 |---|---|---|---|
-| `Mensula_bufon_v2.glb` | Ménsula con mascarón bufón (Comedia) | 0,56 × 1,72 × 0,54 m | 0,45 MB |
-| `Mensula_femenino_v2.glb` | Ménsula con rostro femenino (Drama) | 0,56 × 1,72 × 0,51 m | 0,58 MB |
-| `Mensulas_conjunto_v2.glb` | Par de ménsulas con panel de hoja de acanto | 1,24 × 1,72 × 0,54 m | 1,07 MB |
-| `Balcon_corrido_v2.glb` | Balcón corrido con balaustrada (incluye un muro de contexto) | 5,69 × 2,29 × 1,07 m | 0,12 MB |
+| `Mensula_bufon_v2.glb` | Ménsula con mascarón bufón (Comedia) | 0,56 × 1,66 × 0,55 m | 0,46 MB |
+| `Mensula_femenino_v2.glb` | Ménsula con rostro femenino (Drama) | 0,56 × 1,66 × 0,51 m | 0,58 MB |
+| `Mensulas_conjunto_v2.glb` | Par de ménsulas con panel de hoja de acanto | 1,24 × 1,66 × 0,55 m | 1,07 MB |
+| `Balcon_corrido_v2.glb` | Balcón corrido con balaustrada (incluye un muro de contexto) | 6,54 × 2,29 × 1,07 m | 0,15 MB |
 
 - Origen centrado, escala real en metros, material PBR embebido (pintura satinada gris verdosa, rugosidad 0,45; balaustrada crema) y oclusión ambiental horneada por vértice.
 - Las caras de los mascarones reutilizan la geometría del modelo anterior, con más relieve: siguen siendo **estilizadas**. Para una copia fiel se recomienda fotogrametría (por ejemplo, Polycam o RealityScan).
