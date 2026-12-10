@@ -191,6 +191,13 @@ function vistaParada(p) {
     tieneTicket: tieneTicket(p.id),
   });
   dibujarPasos($('parada-contenido').querySelector('[data-pasos]'), p.numero);
+  // Con avance en esta parada, se ofrece reiniciar para volver a escanear
+  if (p.misiones.some((m) => misionHecha(p, m))) {
+    const bloque = Object.assign(document.createElement('div'), { className: 'reinicio' });
+    bloque.innerHTML = '<button class="boton boton--reiniciar" type="button" data-reiniciar>Reiniciar experiencia</button>'
+      + '<p class="reinicio__nota">Para volver a escanear el edificio con la cámara desde el comienzo.</p>';
+    $('parada-contenido').append(bloque);
+  }
 }
 
 function vistaMision(p, m) {

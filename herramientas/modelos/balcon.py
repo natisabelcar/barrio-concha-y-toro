@@ -68,41 +68,131 @@ def balaustre(x, y, z0):
 # Medidas (m): losa con vuelo de 0,90; antepecho de 1,00; tramos 8 + 12 + 8 balaustres (según la foto frontal)
 PASO, VUELO, Z_LOSA = 0.15, 0.90, 0.0
 LOSA_E = 0.24
-tramos = [('pilar', 0.42), ('bal', 8), ('pilar', 0.62), ('bal', 12), ('pilar', 0.62), ('bal', 8), ('pilar', 0.42)]
-largo = sum(v if t == 'pilar' else v * PASO for t, v in tramos)
+# Tramos: tótem de remate · 8 balaustres · pilar · 12 · pilar · 8 · tótem (según las fotos)
+tramos = [('totem', 0.62), ('bal', 8), ('pilar', 0.62), ('bal', 12), ('pilar', 0.62), ('bal', 8), ('totem', 0.62)]
+largo = sum(v if t != 'bal' else v * PASO for t, v in tramos)
 x = -largo / 2
 yb = -VUELO + 0.16   # eje de la balaustrada
 z_base = Z_LOSA + LOSA_E
-crema, oliva = [], []
-pilares = []
+H_ANT = 0.94         # alto del antepecho
+crema, oliva, madera, vidrio = [], [], [], []
+pilares, centros, totems = [], [], []
+
+def esfera(c, r, esc=(1, 1, 1), seg=12):
+    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=seg // 2 + 2, radius=r)
+    bmesh.ops.scale(bm, vec=esc, verts=bm.verts); bmesh.ops.translate(bm, vec=c, verts=bm.verts)
+    return obj_de_bm('esf', bm)
+
+def abanico(cx, y, cz, r, lado):
+    """Medio abanico en relieve (nervios radiales), lado = -1 izquierda / 1 derecha."""
+    piezas = []
+    for k in range(7):
+        a = math.radians(10 + k * 24) if lado > 0 else math.radians(170 - k * 24)
+        o = esfera((0, 0, 0), 1, esc=(r * 0.5, 0.018, 0.022))
+        o.rotation_euler = (0, -a, 0); o.location = (cx + math.cos(a) * r * 0.5, y, cz + math.sin(a) * r * 0.5)
+        piezas.append(o)
+    piezas.append(esfera((cx, y - 0.01, cz), 0.03))
+    return piezas
+
+def greñas(cx, y, z0, z1, ancho):
+    """Racimo de hojas colgantes superpuestas (las 'greñas' del tótem)."""
+    piezas = []; fila = 0; z = z1 - 0.03
+    while z > z0:
+        n = 2 if fila % 2 == 0 else 1
+        for i in range(n):
+            xx = cx + (i - (n - 1) / 2) * ancho * 0.5
+            piezas.append(esfera((xx, y, z), 1, esc=(ancho * 0.28, 0.02, 0.045)))
+        z -= 0.045; fila += 1
+    return piezas
+
 for t, v in tramos:
-    if t == 'pilar':
-        crema.append(caja(x, x + v, yb - 0.15, 0.0, z_base, z_base + 0.86, 0.012))
-        # panel rehundido en la cara frontal del pilar (marco)
-        crema.append(caja(x + 0.05, x + v - 0.05, yb - 0.165, yb - 0.15, z_base + 0.16, z_base + 0.72, 0.004))
-        pilares.append((x, x + v)); x += v
+    if t in ('pilar', 'totem'):
+        alto = H_ANT if t == 'pilar' else 1.30
+        y0 = yb - 0.15 if t == 'pilar' else yb - 0.18
+        y1 = yb + 0.13 if t == 'pilar' else 0.0          # el tótem cierra el costado del balcón
+        crema.append(caja(x, x + v, y0, y1, z_base, z_base + alto, 0.012))
+        if t == 'pilar':
+            crema.append(caja(x + 0.07, x + v - 0.07, y0 - 0.012, y0, z_base + 0.16, z_base + 0.72, 0.004))
+            pilares.append((x, x + v))
+        else:
+            cx = x + v / 2; yf = y0
+            crema.append(caja(x - 0.02, x + v + 0.02, y0 - 0.03, y1, z_base, z_base + 0.12, 0.01))   # basa
+            crema.append(caja(x - 0.02, x + v + 0.02, y0 - 0.03, y1, z_base + alto - 0.05, z_base + alto, 0.01))
+            # panel superior con relieve de abanicos
+            for (a, b, c_, d) in [(cx - 0.17, cx + 0.17, 1.08, 1.10), (cx - 0.17, cx + 0.17, 0.84, 0.86), (cx - 0.19, cx - 0.17, 0.84, 1.10), (cx + 0.17, cx + 0.19, 0.84, 1.10)]:
+                crema.append(caja(a, b, yf - 0.02, yf, z_base + c_, z_base + d, 0.003))
+            crema += abanico(cx - 0.02, yf - 0.012, z_base + 0.92, 0.14, -1) + abanico(cx + 0.02, yf - 0.012, z_base + 0.92, 0.14, 1)
+            # franjas laterales: greñas arriba y abajo, tres bandas al medio
+            for xs in (x + 0.055, x + v - 0.055):
+                crema.append(caja(xs - 0.05, xs + 0.05, yf - 0.03, yf, z_base + 0.18, z_base + 1.22, 0.005))
+                crema += greñas(xs, yf - 0.035, z_base + 0.80, z_base + 1.20, 0.10)
+                for k in range(3):
+                    zz = z_base + 0.62 + k * 0.055
+                    crema.append(caja(xs - 0.055, xs + 0.055, yf - 0.06, yf, zz, zz + 0.035, 0.006))
+                crema += greñas(xs, yf - 0.035, z_base + 0.22, z_base + 0.58, 0.10)
+            totems.append((x, x + v, yf))
+        x += v
     else:
         L = v * PASO
-        crema.append(caja(x, x + L, yb - 0.10, 0.0, z_base, z_base + 0.12, 0.01))          # zócalo
+        crema.append(caja(x, x + L, yb - 0.10, yb + 0.09, z_base, z_base + 0.12, 0.01))          # zócalo
         for i in range(v):
             crema.append(balaustre(x + PASO * (i + 0.5), yb, z_base + 0.12))
-        crema.append(caja(x, x + L, yb - 0.11, 0.0, z_base + 0.74, z_base + 0.80, 0.01))   # pasamanos
-        x += L
-# pasamanos corrido y cornisa del antepecho
-crema.append(caja(-largo / 2 - 0.02, largo / 2 + 0.02, yb - 0.19, 0.0, z_base + 0.86, z_base + 0.94, 0.015))
-crema.append(caja(-largo / 2 - 0.035, largo / 2 + 0.035, yb - 0.21, 0.0, z_base + 0.94, z_base + 0.97, 0.01))
+        crema.append(caja(x, x + L, yb - 0.11, yb + 0.10, z_base + 0.74, z_base + 0.80, 0.01))   # sotabanco
+        centros.append((x + L / 2, L)); x += L
+# pasamanos corrido (solo del ancho de la baranda: el balcón queda abierto)
+crema.append(caja(-largo / 2 + 0.62, largo / 2 - 0.62, yb - 0.16, yb + 0.14, z_base + 0.80, z_base + 0.88, 0.015))
+crema.append(caja(-largo / 2 + 0.62, largo / 2 - 0.62, yb - 0.18, yb + 0.16, z_base + 0.88, z_base + H_ANT, 0.01))
 # losa (pintada) con moldura en el canto
 oliva.append(caja(-largo / 2 - 0.10, largo / 2 + 0.10, -VUELO, 0.0, Z_LOSA, Z_LOSA + LOSA_E, 0.015))
 oliva.append(caja(-largo / 2 - 0.13, largo / 2 + 0.13, -VUELO - 0.03, 0.0, Z_LOSA + LOSA_E - 0.06, Z_LOSA + LOSA_E, 0.01))
 oliva.append(caja(-largo / 2 - 0.06, largo / 2 + 0.06, -VUELO + 0.04, 0.0, Z_LOSA - 0.05, Z_LOSA, 0.01))
-# muro de fondo con vanos (contexto)
-muro = [caja(-largo / 2 - 0.1, largo / 2 + 0.1, 0.0, 0.12, Z_LOSA - 0.05, z_base + 2.0, 0)]
-vanos = []
-for cx in (-(largo / 2 - 0.42 - 4 * PASO), 0.0, (largo / 2 - 0.42 - 4 * PASO)):
-    vanos.append(caja(cx - 0.55, cx + 0.55, -0.005, 0.02, z_base, z_base + 1.8, 0))
 
+# Muro de fondo (contexto) con ventanas-puerta de madera
+Z_SUP = z_base + 2.75            # losa del nivel superior
+muro = [caja(-largo / 2 - 0.1, largo / 2 + 0.1, 0.0, 0.12, Z_LOSA - 0.05, Z_SUP + 0.25, 0)]
+ventanas = []
+for cx, L in centros:
+    w = min(1.15, L - 0.2); h = 2.25; z0 = z_base; m = 0.075
+    vidrio.append(caja(cx - w / 2, cx + w / 2, -0.004, 0.01, z0, z0 + h, 0))
+    madera += [caja(cx - w / 2 - m, cx - w / 2, -0.06, 0.0, z0, z0 + h + m, 0.006),        # marco
+               caja(cx + w / 2, cx + w / 2 + m, -0.06, 0.0, z0, z0 + h + m, 0.006),
+               caja(cx - w / 2 - m, cx + w / 2 + m, -0.06, 0.0, z0 + h, z0 + h + m, 0.006),
+               caja(cx - 0.025, cx + 0.025, -0.045, 0.0, z0, z0 + h, 0.004),               # encuentro de hojas
+               caja(cx - w / 2, cx + w / 2, -0.045, 0.0, z0 + 1.75, z0 + 1.80, 0.004),     # travesaño (montante)
+               caja(cx - w / 2, cx + w / 2, -0.04, 0.0, z0 + 0.50, z0 + 0.55, 0.004),      # peinazo
+               caja(cx - w / 2, cx + w / 2, -0.03, 0.0, z0, z0 + 0.50, 0.004)]             # tablero inferior
+    for xx in (cx - w / 4, cx + w / 4):                                                     # junquillos
+        madera.append(caja(xx - 0.012, xx + 0.012, -0.03, 0.0, z0 + 0.55, z0 + 1.75, 0.003))
+    ventanas.append(cx)
+
+# Escuadras Art Decó entre las ventanas, bajo el balcón del nivel superior
+escuadras = []
+def escuadra(cx):
+    piezas = []
+    for ancho, vuelo, dz in [(0.34, 0.52, 0.0), (0.24, 0.60, 0.06), (0.12, 0.66, 0.12)]:   # capas escalonadas
+        bm = bmesh.new(); n = 16; zt = Z_SUP; zb = Z_SUP - 0.85 + dz
+        perfil = [(zb + (zt - zb) * i / n, -vuelo * (i / n) ** 2.2) for i in range(n + 1)]
+        poly = perfil + [(zt, 0.0), (zb, 0.0)]
+        vs = [bm.verts.new((cx - ancho / 2, y, z)) for z, y in poly]
+        f = bm.faces.new(vs); r = bmesh.ops.extrude_face_region(bm, geom=[f])
+        bmesh.ops.translate(bm, vec=(ancho, 0, 0), verts=[e for e in r['geom'] if isinstance(e, bmesh.types.BMVert)])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        o = obj_de_bm('escuadra', bm)
+        mm = o.modifiers.new('b', 'BEVEL'); mm.width = 0.008; mm.segments = 2; mm.limit_method = 'ANGLE'
+        activar(o); bpy.ops.object.modifier_apply(modifier='b'); piezas.append(o)
+    for k in range(3):   # estrías horizontales de remate
+        zz = Z_SUP - 0.95 - k * 0.05
+        piezas.append(caja(cx - 0.17 + k * 0.04, cx + 0.17 - k * 0.04, -0.05 + k * 0.012, 0.0, zz, zz + 0.03, 0.004))
+    return piezas
+for (a, b) in pilares:
+    escuadras += escuadra((a + b) / 2)
+superior = [caja(-largo / 2 + 0.3, largo / 2 - 0.3, -0.72, 0.0, Z_SUP, Z_SUP + 0.22, 0.012)]
+
+M_MADERA = mat('Carpinteria_madera', '#6b4a31', 0.6)
+M_VIDRIO = mat('Vidrio', '#2a2f33', 0.15)
 objs = [unir('Balaustrada', crema, M_CREMA), unir('Losa_balcon', oliva, M_OLIVA),
-        unir('Muro_contexto', muro, M_CREMA), unir('Vanos_contexto', vanos, M_VANO)]
+        unir('Muro_contexto', muro, M_CREMA), unir('Ventanas_madera', madera, M_MADERA), unir('Vidrios', vidrio, M_VIDRIO),
+        unir('Escuadras_artdeco', escuadras, M_CREMA), unir('Balcon_superior', superior, M_CREMA)]
 
 for o in objs:
     activar(o); bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
@@ -122,10 +212,11 @@ for o in objs:
 c = (mn + mx) / 2
 print('DIM', [round(a, 3) for a in mx - mn])
 for o in objs: o.location -= c
-p0 = pilares[2]
-hs = {'hs_1_losa': (-1.2, -VUELO - 0.03, Z_LOSA + 0.12), 'hs_2_balaustre': (-largo / 2 + 0.42 + 3.5 * PASO, yb - 0.07, z_base + 0.40),
-      'hs_3_pilar': ((p0[0] + p0[1]) / 2, yb - 0.17, z_base + 0.45), 'hs_4_pasamanos': (0.6, yb - 0.2, z_base + 0.9),
-      'hs_5_zocalo': (0.2, yb - 0.1, z_base + 0.06)}
+p0 = pilares[0]; t0 = totems[0]
+hs = {'hs_1_losa': (-1.2, -VUELO - 0.03, Z_LOSA + 0.12), 'hs_2_balaustre': (centros[0][0], yb - 0.07, z_base + 0.40),
+      'hs_3_pilar': ((p0[0] + p0[1]) / 2, yb - 0.17, z_base + 0.45), 'hs_4_pasamanos': (centros[1][0] + 0.5, yb - 0.19, z_base + 0.91),
+      'hs_5_zocalo': (centros[1][0] - 0.3, yb - 0.11, z_base + 0.06), 'hs_6_totem': ((t0[0] + t0[1]) / 2, t0[2] - 0.05, z_base + 0.97),
+      'hs_7_ventana': (ventanas[1] + 0.3, -0.07, z_base + 1.2), 'hs_8_escuadra': ((p0[0] + p0[1]) / 2, -0.45, Z_SUP - 0.15)}
 for k, p in hs.items():
     e = bpy.data.objects.new(k, None); e.location = Vector(p) - c; bpy.context.collection.objects.link(e)
 bpy.ops.export_scene.gltf(filepath=SALIDA, export_format='GLB', export_yup=True, export_vertex_color='ACTIVE')

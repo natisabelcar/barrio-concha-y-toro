@@ -307,6 +307,25 @@ const materialidadBalcon = [
     funcion: 'Separa la baranda del piso y reparte su peso sobre la losa.',
     fuentes: ['foto', 'pendiente'],
   },
+  {
+    ancla: 'hs_6_totem', nombre: 'Tótems de los extremos', materialidad: MAT_BALAUSTRADA,
+    descripcion: 'Pilares macizos que cierran cada lado del balcón, con relieves de hojas en forma de abanico y franjas laterales con greñas (racimos de hojas).',
+    funcion: 'Rematan la baranda en ambos extremos y enmarcan el balcón.',
+    fuentes: ['foto', 'pendiente'],
+  },
+  {
+    ancla: 'hs_7_ventana', nombre: 'Ventanas con marcos de madera',
+    materialidad: 'Marcos de madera, según las fotografías del equipo. Tipo de madera y estado: pendiente de verificación.',
+    descripcion: 'Puertas-ventana de dos hojas con travesaño, montantes y vidrios, que dan salida al balcón.',
+    funcion: 'Comunican el interior del teatro con el balcón y dan luz a la planta alta.',
+    fuentes: ['foto', 'pendiente'],
+  },
+  {
+    ancla: 'hs_8_escuadra', nombre: 'Escuadras Art Decó', materialidad: MAT_BALAUSTRADA,
+    descripcion: 'Escuadras escalonadas de líneas curvas, ubicadas entre las ventanas, típicas del Art Decó.',
+    funcion: 'Afirman el balcón o la ventana del nivel superior.',
+    fuentes: ['foto', 'pendiente'],
+  },
 ];
 
 export const paradas = [
@@ -426,7 +445,7 @@ export const paradas = [
             etiqueta: 'Balcón',
             titulo: 'Balcón corrido con balaustrada',
             src: 'models/v2/Balcon_corrido_v2.glb',
-            dimensiones: { ancho: 6.54, alto: 2.29, fondo: 1.07 },
+            dimensiones: { ancho: 6.94, alto: 3.29, fondo: 1.1 },
             materialidad: materialidadBalcon,
           },
         ],
