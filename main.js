@@ -315,8 +315,12 @@ function reiniciarExperiencia() {
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-reiniciar]')) pedirReinicio();
 });
-dialogoReinicio.addEventListener('close', () => {
-  if (dialogoReinicio.returnValue === 'reiniciar') reiniciarExperiencia();
+// El botón "Sí, reiniciar" actúa directamente (no depende de cómo cada
+// navegador informa el valor de cierre del diálogo; p. ej., Safari en iPhone).
+dialogoReinicio.querySelector('button[value="reiniciar"]').addEventListener('click', (e) => {
+  e.preventDefault();
+  dialogoReinicio.close('cancelar');
+  reiniciarExperiencia();
 });
 // Tocar fuera de la tarjeta cierra el diálogo sin reiniciar
 dialogoReinicio.addEventListener('click', (e) => {
