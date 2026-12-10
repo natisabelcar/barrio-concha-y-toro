@@ -329,7 +329,7 @@ export const paradas = [
     },
     ficha: {
       descripcion:
-        'Ubicado en los faldeos del histórico Barrio Concha & Toro, el Teatro Carrera fue inaugurado en la década de 1940, convirtiéndose rápidamente en un epicentro clave de la vida cultural, cinematográfica y teatral de Santiago durante el siglo XX.',
+        'Ubicado en los faldeos del histórico Barrio Concha & Toro, el Teatro Carrera fue construido en 1926, convirtiéndose rápidamente en un epicentro clave de la vida cultural, cinematográfica y teatral de Santiago durante el siglo XX.',
       estilo:
         'Art Déco Tardío y Racionalista, caracterizado por líneas geométricas puras, volúmenes imponentes y relieves ornamentales sobrios en su fachada.',
     },
@@ -338,7 +338,7 @@ export const paradas = [
       numero: 'Nº 00001',
       codigo: 'TC-001-00001',
       estilo: 'Art Decó Tardío y Racionalista',
-      lugarFecha: 'Santiago, Chile 1940.',
+      lugarFecha: 'Santiago, Chile 1926.',
     },
     misiones: [
       {
