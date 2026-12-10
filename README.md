@@ -42,7 +42,9 @@ vendor/three/         Three.js 0.187.0 (copia local, licencia MIT)
 Inicio → Mapa → Ficha del Teatro Carrera → Misión 1 (mascarones) → Cámara → ¡Encontrado! → Ver en 3D → Misión 2 (balcón) → … → Ticket coleccionable → Galería.
 
 - La **cámara es simulada**: se arrastra la ilustración de la fachada hasta encuadrar el detalle.
-- El progreso se guarda en el navegador (`localStorage`). Para empezar de cero: borrar los datos del sitio o abrir una ventana privada.
+- El progreso (misiones completadas y tickets) se guarda en el navegador (`localStorage`, clave `cyt-progreso-v1`). Recargar la página **no** lo borra.
+- **Reiniciar experiencia** (en la pantalla del ticket y en la galería, cuando hay avance): pide confirmación y borra solo el avance, en memoria y en el navegador. Las misiones, la cámara, la extracción, los tickets y la galería vuelven al estado inicial; no se tocan modelos, imágenes ni otros datos. Si hay otra pestaña abierta, también se actualiza.
+- **Ver de nuevo** (en el mapa) es distinto: solo permite repasar lo ya descubierto, sin borrar nada.
 - La escena ilustrada de la Etapa 1 se conserva en `#/escena/piloto`.
 
 ## Editar contenido

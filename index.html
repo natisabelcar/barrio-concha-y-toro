@@ -66,7 +66,6 @@
         </div>
       </div>
       <article class="tarjeta resumen" id="mapa-resumen" aria-live="polite"></article>
-      <p class="aviso-flotante" id="aviso" role="status"></p>
     </section>
 
     <!-- ============ FICHA DEL EDIFICIO ============ -->
@@ -157,6 +156,10 @@
         <p class="felicidades__texto" id="ticket-subtitulo"></p>
         <div class="ticket-escena"><div class="ticket" id="ticket"></div></div>
         <a class="boton boton--arcoiris boton--mayus" href="#/tickets">Ver mi galería</a>
+        <div class="reinicio">
+          <button class="boton boton--reiniciar" type="button" data-reiniciar>Reiniciar experiencia</button>
+          <p class="reinicio__nota">Borra tu avance y vuelve a jugar desde el comienzo.</p>
+        </div>
       </div>
     </section>
 
@@ -169,6 +172,10 @@
         <p class="galeria__contador" id="tickets-contador"></p>
       </header>
       <div class="galeria" id="tickets-galeria"></div>
+      <div class="reinicio reinicio--galeria" id="tickets-reinicio" hidden>
+        <button class="boton boton--reiniciar" type="button" data-reiniciar>Reiniciar experiencia</button>
+        <p class="reinicio__nota">Borra misiones, tickets y colección para recorrer el barrio otra vez desde cero.</p>
+      </div>
     </section>
 
     <!-- ============ ESCENA ILUSTRADA (Etapa 1, se conserva) ============ -->
@@ -196,6 +203,22 @@
     <a class="tabs__item" href="#/mapa" data-tab="mapa" aria-label="Mapa"><img src="images/ui/icono-mapa.svg" alt="" width="32" height="27"></a>
     <a class="tabs__item" href="#/tickets" data-tab="tickets" aria-label="Mis tickets"><img src="images/ui/icono-ticket.svg" alt="" width="45" height="45"></a>
   </nav>
+
+  <!-- Aviso breve (paradas no disponibles, reinicio…) -->
+  <p class="aviso-flotante" id="aviso" role="status"></p>
+
+  <!-- Confirmación para REINICIAR la experiencia -->
+  <dialog class="confirmar" id="dialogo-reinicio" aria-labelledby="reinicio-titulo" aria-describedby="reinicio-texto">
+    <form method="dialog" class="confirmar__tarjeta">
+      <span class="confirmar__icono" aria-hidden="true">↺</span>
+      <h2 class="titulo-serif confirmar__titulo" id="reinicio-titulo">¿Quieres comenzar nuevamente?</h2>
+      <p class="confirmar__texto" id="reinicio-texto">Se reiniciará tu progreso y podrás descubrir otra vez todos los elementos del recorrido.</p>
+      <div class="confirmar__acciones">
+        <button class="boton boton--arcoiris boton--mayus" value="reiniciar">Sí, reiniciar</button>
+        <button class="boton boton--secundario boton--mayus" value="cancelar" autofocus>Cancelar</button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- Capa de EXTRACCIÓN: aquí "vuela" el elemento recortado -->
   <div class="extraccion" id="extraccion" aria-hidden="true">

@@ -31,12 +31,37 @@ const sinMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)'
 // ==================================================================
 // PROGRESO (se guarda en el navegador)
 // ==================================================================
+// Única fuente de verdad del avance: misiones completadas y tickets
+// obtenidos. Se lee al cargar la página y se guarda en cada cambio.
 const CLAVE = 'cyt-progreso-v1';
-const progreso = (() => {
-  try { return { misiones: {}, tickets: {}, ...JSON.parse(localStorage.getItem(CLAVE)) }; }
-  catch { return { misiones: {}, tickets: {} }; }
-})();
+const PREFIJO_PROGRESO = 'cyt-progreso-'; // incluye versiones antiguas de la clave
+const progresoVacio = () => ({ misiones: {}, tickets: {} });
+const leerProgreso = () => {
+  try { return { ...progresoVacio(), ...JSON.parse(localStorage.getItem(CLAVE)) }; }
+  catch { return progresoVacio(); }
+};
+const progreso = leerProgreso();
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(progreso)); } catch { /* modo privado */ } };
+const hayProgreso = () => Object.keys(progreso.misiones).length > 0 || Object.keys(progreso.tickets).length > 0;
+
+/** Reemplaza el avance en memoria SIN cambiar el objeto (todos lo comparten). */
+function cargarEnMemoria(nuevo) {
+  Object.keys(progreso).forEach((k) => delete progreso[k]);
+  Object.assign(progreso, progresoVacio(), nuevo);
+}
+
+/**
+ * REINICIO: borra SOLO el avance guardado (misiones y tickets), en memoria
+ * y en el navegador. No toca modelos, imágenes ni ninguna otra configuración.
+ */
+function borrarProgreso() {
+  cargarEnMemoria(progresoVacio());
+  try {
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith(PREFIJO_PROGRESO))
+      .forEach((k) => localStorage.removeItem(k));
+  } catch { /* modo privado */ }
+}
 
 const claveMision = (p, m) => `${p.id}/${m.id}`;
 const misionHecha = (p, m) => !!progreso.misiones[claveMision(p, m)];
@@ -259,6 +284,54 @@ bus.addEventListener('camara:encontrado', async ({ detail: { objetivos } }) => {
   enExtraccion = false;
 });
 
+// ==================================================================
+// REINICIAR EXPERIENCIA
+// ==================================================================
+const dialogoReinicio = $('dialogo-reinicio');
+
+function pedirReinicio() {
+  if (typeof dialogoReinicio.showModal === 'function') {
+    dialogoReinicio.returnValue = ''; // Esc o tocar afuera nunca reinician
+    dialogoReinicio.showModal();
+  }
+  else if (window.confirm('¿Quieres comenzar nuevamente? Se reiniciará tu progreso y podrás descubrir otra vez todos los elementos del recorrido.')) reiniciarExperiencia();
+}
+
+function reiniciarExperiencia() {
+  borrarProgreso();
+  // Estado de la interfaz que depende del avance
+  camara.cerrar();
+  visor3d.cerrar();
+  extraccion.reiniciar();
+  $('extraccion').classList.remove('extraccion--celebra', 'extraccion--saliendo');
+  enExtraccion = false;
+  paradaResumen = paradas.find((p) => p.disponible);
+  $('ticket').classList.remove('ticket--volteado');
+  // Volvemos al inicio sin dejar en el historial las pantallas anteriores
+  navegacion.reemplazar('#/');
+  avisar('Tu recorrido se reinició. ¡Descúbrelo otra vez!');
+}
+
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-reiniciar]')) pedirReinicio();
+});
+dialogoReinicio.addEventListener('close', () => {
+  if (dialogoReinicio.returnValue === 'reiniciar') reiniciarExperiencia();
+});
+// Tocar fuera de la tarjeta cierra el diálogo sin reiniciar
+dialogoReinicio.addEventListener('click', (e) => {
+  if (e.target === dialogoReinicio) dialogoReinicio.close('cancelar');
+});
+
+// Si el avance cambia en otra pestaña (p. ej., se reinició allí), esta pestaña
+// lo adopta: así ninguna pestaña vuelve a guardar datos antiguos.
+window.addEventListener('storage', (e) => {
+  if (e.key !== CLAVE && e.key !== null) return;
+  cargarEnMemoria(leerProgreso());
+  const r = navegacion.rutaActual();
+  if (r) navegacion.reemplazar(location.hash || '#/');
+});
+
 bus.addEventListener('camara:cerrar', () => {
   const r = navegacion.rutaActual();
   navegacion.reemplazar(`#/parada/${r.paradaId}/mision/${r.misionId}`);
@@ -377,6 +450,7 @@ bus.addEventListener('ruta', async ({ detail: { ruta, anterior } }) => {
       if (!tieneTicket(p.id)) return navegacion.reemplazar(`#/parada/${p.id}`);
       return vistaTicket(p);
     case 'tickets':
+      $('tickets-reinicio').hidden = !hayProgreso();
       return ticket.galeria(paradas, recorrido.totalParadas, tieneTicket);
     case 'escena': {
       await mostrarEscena(escenas.find((e) => e.id === ruta.escenaId));

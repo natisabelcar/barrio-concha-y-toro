@@ -735,6 +735,8 @@ body[data-vista="escena"] .barra { display: flex; }
   pointer-events: none;
 }
 .aviso-flotante--visible { opacity: 1; transform: translate(-50%, 0); }
+/* En el inicio (sin pestañas) el aviso va arriba, para no tapar "Comenzar" */
+body[data-vista="portada"] .aviso-flotante { top: calc(16px + var(--seguro-arriba)); bottom: auto; }
 
 /* ---------- 11. Inicio ---------- */
 .inicio {
@@ -1581,6 +1583,53 @@ body[data-vista="escena"] .barra { display: flex; }
 .visor3d[data-estado="cargando"] .visor3d__gesto,
 .visor3d[data-estado="error"] .visor3d__gesto,
 .visor3d[data-estado="error"] .visor3d__zoom { display: none; }
+
+/* ---------- Reiniciar experiencia ---------- */
+/* Botón secundario, distinto de "Ver de nuevo" (que solo repasa lo descubierto) */
+.boton--reiniciar {
+  min-height: 46px;
+  max-width: 260px;
+  background: transparent;
+  border: 1.5px solid var(--gris-medio);
+  box-shadow: none;
+  color: var(--gris-texto);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.boton--reiniciar::before { content: '↺'; font-size: 1.2rem; line-height: 1; }
+.boton--reiniciar:hover { background: rgba(255, 255, 255, .7); border-color: var(--gris-texto); color: var(--negro); }
+.reinicio { margin-top: 22px; text-align: center; }
+.reinicio--galeria { margin-top: 30px; padding-top: 22px; border-top: 1px solid rgba(0, 0, 0, .08); }
+.reinicio__nota { margin: 8px auto 0; max-width: 300px; font-size: .82rem; line-height: 1.35; color: var(--gris-texto); }
+
+.confirmar {
+  width: calc(100% - 32px);
+  max-width: 380px;
+  padding: 0;
+  border: 0;
+  border-radius: 26px;
+  background: var(--blanco);
+  color: var(--negro);
+  box-shadow: 0 24px 60px -20px rgba(40, 30, 15, .55);
+}
+.confirmar::backdrop { background: rgba(30, 28, 25, .45); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.confirmar[open] { animation: aparecer-pop .35s var(--curva-suave) both; }
+.confirmar__tarjeta { display: grid; justify-items: center; gap: 10px; padding: 26px 22px 22px; text-align: center; }
+.confirmar__icono {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--crema);
+  border: 1.5px solid var(--dorado-borde);
+  color: var(--dorado-texto);
+  font-size: 1.7rem;
+}
+.confirmar__titulo { font-size: 1.65rem; }
+.confirmar__texto { margin: 0 0 6px; font-size: 1rem; line-height: 1.4; }
+.confirmar__acciones { display: grid; gap: 10px; width: 100%; }
+.confirmar__acciones .boton { min-height: 50px; font-size: 1rem; }
 
 /* ---------- 19. Barra de pestañas ---------- */
 .tabs {
