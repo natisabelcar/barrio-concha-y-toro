@@ -331,13 +331,13 @@ export const paradas = [
       descripcion:
         'Ubicado en los faldeos del histórico Barrio Concha & Toro, el Teatro Carrera fue construido en 1926, convirtiéndose rápidamente en un epicentro clave de la vida cultural, cinematográfica y teatral de Santiago durante el siglo XX.',
       estilo:
-        'Art Déco Tardío y Racionalista, caracterizado por líneas geométricas puras, volúmenes imponentes y relieves ornamentales sobrios en su fachada.',
+        'Neoclásico, con influencias barrocas y detalles Art\u00a0Decó.',
     },
     ticket: {
       coleccionable: 1,
       numero: 'Nº 00001',
       codigo: 'TC-001-00001',
-      estilo: 'Art Decó Tardío y Racionalista',
+      estilo: 'Neoclásico con influencias barrocas y detalles Art\u00a0Decó',
       lugarFecha: 'Santiago, Chile 1926.',
     },
     misiones: [
