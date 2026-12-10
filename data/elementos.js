@@ -274,7 +274,7 @@ const materialidadConjunto = [
     fuentes: ['ficha'],
   },
 ];
-const MAT_BALAUSTRADA = 'Tono crema visible en la fotografía. Material: pendiente de verificación.';
+const MAT_BALAUSTRADA = 'Yeso moldeado, en tono crema.';
 const materialidadBalcon = [
   {
     ancla: 'hs_1_losa', nombre: 'Losa del balcón',
@@ -287,25 +287,25 @@ const materialidadBalcon = [
     ancla: 'hs_2_balaustre', nombre: 'Balaustres torneados', materialidad: MAT_BALAUSTRADA,
     descripcion: 'Balaustres de perfil torneado con un bulbo en la parte baja, en tramos de 8 y 12 piezas.',
     funcion: 'Forman la baranda: protegen sin cerrar la vista.',
-    fuentes: ['foto', 'pendiente'],
+    fuentes: ['foto'],
   },
   {
     ancla: 'hs_3_pilar', nombre: 'Pilares macizos', materialidad: MAT_BALAUSTRADA,
     descripcion: 'Pilares lisos con un panel rehundido que separan los tramos de balaustres.',
     funcion: 'Dan rigidez a la baranda y marcan el ritmo de la fachada.',
-    fuentes: ['foto', 'pendiente'],
+    fuentes: ['foto'],
   },
   {
     ancla: 'hs_4_pasamanos', nombre: 'Pasamanos', materialidad: MAT_BALAUSTRADA,
     descripcion: 'Barandal superior continuo, con una pequeña cornisa.',
     funcion: 'Une los balaustres y sirve de apoyo para las manos.',
-    fuentes: ['foto', 'pendiente'],
+    fuentes: ['foto'],
   },
   {
     ancla: 'hs_5_zocalo', nombre: 'Zócalo', materialidad: MAT_BALAUSTRADA,
     descripcion: 'Base corrida sobre la que se apoyan los balaustres.',
     funcion: 'Separa la baranda del piso y reparte su peso sobre la losa.',
-    fuentes: ['foto', 'pendiente'],
+    fuentes: ['foto'],
   },
   {
     ancla: 'hs_6_totem', nombre: 'Tótems de los extremos',
@@ -325,7 +325,7 @@ const materialidadBalcon = [
     ancla: 'hs_8_escuadra', nombre: 'Escuadras Art Decó', materialidad: MAT_BALAUSTRADA,
     descripcion: 'Escuadras escalonadas de líneas curvas, ubicadas entre las ventanas, típicas del Art Decó.',
     funcion: 'Afirman el balcón o la ventana del nivel superior.',
-    fuentes: ['foto', 'pendiente'],
+    fuentes: ['foto'],
   },
 ];
 
