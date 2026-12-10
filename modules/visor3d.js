@@ -40,7 +40,11 @@ export function crearVisor3D({ bus, raiz, lienzo, titulo, medidas, selector, car
   let solicitud = 0;       // evita que una carga lenta se muestre tras cerrar
 
   btnVolver.addEventListener('click', () => bus.dispatchEvent(new CustomEvent('visor3d:volver')));
-  btnRestablecer.addEventListener('click', () => motor && modeloActual && encuadrar(modeloActual.encuadre, true));
+  btnRestablecer.addEventListener('click', () => {
+    if (!motor || !modeloActual) return;
+    cerrarTarjeta(false);
+    encuadrar(modeloActual.encuadre, true);
+  });
   btnAcercar?.addEventListener('click', () => zoom(0.78));
   btnAlejar?.addEventListener('click', () => zoom(1 / 0.78));
   document.addEventListener('keydown', (e) => {

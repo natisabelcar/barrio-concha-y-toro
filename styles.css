@@ -1679,7 +1679,7 @@ body[data-vista="portada"] .aviso-flotante { top: calc(16px + var(--seguro-arrib
 .visor3d[data-estado="error"] .visor3d__alternar,
 .visor3d[data-estado="cargando"] .visor3d__marcas { display: none; }
 @media (max-width: 699px) {
-  .visor3d--con-tarjeta .visor3d__zoom { visibility: hidden; }  /* se sigue pudiendo pellizcar */
+  .visor3d--con-tarjeta .visor3d__zoom { top: 30%; }
 }
 @media (min-width: 700px) {
   .visor3d__alternar { left: 32px; top: 128px; }
