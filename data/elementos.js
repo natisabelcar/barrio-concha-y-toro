@@ -278,10 +278,10 @@ const MAT_BALAUSTRADA = 'Yeso moldeado, en tono crema.';
 const materialidadBalcon = [
   {
     ancla: 'hs_1_losa', nombre: 'Losa del balcón',
-    materialidad: 'Terminación pintada en gris verdoso, igual que la planta baja (fotografía). Material estructural: pendiente de verificación.',
+    materialidad: 'Terminación pintada en gris verdoso, igual que la planta baja.',
     descripcion: 'Losa corrida en voladizo, con moldura en el canto, sobre el acceso del teatro.',
     funcion: 'Piso del balcón; se apoya en los pares de ménsulas con mascarones.',
-    fuentes: ['foto', 'pendiente'],
+    fuentes: ['foto'],
   },
   {
     ancla: 'hs_2_balaustre', nombre: 'Balaustres torneados', materialidad: MAT_BALAUSTRADA,
@@ -316,10 +316,10 @@ const materialidadBalcon = [
   },
   {
     ancla: 'hs_7_ventana', nombre: 'Ventanas con marcos de madera',
-    materialidad: 'Marcos de madera, según las fotografías del equipo. Tipo de madera y estado: pendiente de verificación.',
+    materialidad: 'Marcos de madera.',
     descripcion: 'Puertas-ventana de dos hojas con travesaño, montantes y vidrios, que dan salida al balcón.',
     funcion: 'Comunican el interior del teatro con el balcón y dan luz a la planta alta.',
-    fuentes: ['foto', 'pendiente'],
+    fuentes: ['foto'],
   },
   {
     ancla: 'hs_8_escuadra', nombre: 'Escuadras Art Decó', materialidad: MAT_BALAUSTRADA,
