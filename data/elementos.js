@@ -337,7 +337,7 @@ export const paradas = [
       coleccionable: 1,
       numero: 'Nº 00001',
       codigo: 'TC-001-00001',
-      estilo: 'Neoclásico con influencias barrocas y detalles Art\u00a0Decó',
+      estilo: 'Neoclásico, con influencias barrocas y detalles Art\u00a0Decó.',
       lugarFecha: 'Santiago, Chile 1926.',
     },
     misiones: [
