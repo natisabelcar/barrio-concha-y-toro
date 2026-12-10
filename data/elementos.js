@@ -308,10 +308,11 @@ const materialidadBalcon = [
     fuentes: ['foto', 'pendiente'],
   },
   {
-    ancla: 'hs_6_totem', nombre: 'Tótems de los extremos', materialidad: MAT_BALAUSTRADA,
+    ancla: 'hs_6_totem', nombre: 'Tótems de los extremos',
+    materialidad: 'Yeso moldeado, en tono crema.',
     descripcion: 'Pilares macizos que cierran cada lado del balcón, con relieves de hojas en forma de abanico y franjas laterales con greñas (racimos de hojas).',
     funcion: 'Rematan la baranda en ambos extremos y enmarcan el balcón.',
-    fuentes: ['foto', 'pendiente'],
+    fuentes: ['foto'],
   },
   {
     ancla: 'hs_7_ventana', nombre: 'Ventanas con marcos de madera',
